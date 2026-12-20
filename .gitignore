@@ -1,0 +1,12 @@
+Library/
+Logs/
+Temp/
+UserSettings/
+obj/
+bin/
+[Bb]uildsUnity/
+*.keystore
+*.idsig
+*.sln
+.vs/
+.idea/

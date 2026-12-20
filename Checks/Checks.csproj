@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><LangVersion>9.0</LangVersion><ImplicitUsings>disable</ImplicitUsings></PropertyGroup>
+<ItemGroup><Compile Remove="obj/**/*.cs"/><Compile Include="../UnityOficina/Assets/Scripts/Core/**/*.cs"/></ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>OficinaRuntime</AssemblyName>
+    <DefineConstants>UNITY_ANDROID;UNITY_6000_3_OR_NEWER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../UnityOficina/Assets/Scripts/**/*.cs"/>
+    <Reference Include="$(UnityManaged)/UnityEngine*.dll" Private="false"/>
+  </ItemGroup>
+  <Target Name="CheckRefs" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(UnityManaged)/UnityEngine.CoreModule.dll')" Text="Indique a pasta das DLLs da Unity via -p:UnityManaged=..." />
+  </Target>
+</Project>
