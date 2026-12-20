@@ -47,12 +47,17 @@ func cool(id):
 	visual(body,s.parts[id])
 
 func rebuild():
+	game.ui.lab.stop()
 	game.target={}
 	game.action=""
 	if pending: cancel()
 	if not s.parts.has(mark): mark=0
 	if pin and not s.parts.has(pin[0]): pin=[]
 	rotors.clear()
+	motors.clear()
+	buzzers.clear()
+	pulses.clear()
+	step_time=0
 	circuits=circuit.evaluate(s)
 	for n in nodes.values(): clear_node(n)
 	nodes.clear()
@@ -65,6 +70,7 @@ func rebuild():
 		visual(body,p)
 		if catalog.items[p.item].kind=="Elétrica": electronics(body,p,id)
 	draw_links()
+	sync_outputs(false)
 
 func visual(n,p):
 	var item=catalog.items[p.item]
@@ -124,9 +130,14 @@ func group(id):
 
 func new_part(item):
 	var spec=catalog.items[item]
-	return {"item":item,"pos":Vector3.ZERO,"size":spec.dims,"rot":Basis.IDENTITY,"cost":float(spec.price),"kg":spec.kg,"used":{},"labor":0.0,"quality":0,"heat":0.0,"holes":0}
+	var part={"item":item,"pos":Vector3.ZERO,"size":spec.dims,"rot":Basis.IDENTITY,"cost":float(spec.price),"kg":spec.kg,"used":{},"labor":0.0,"quality":0,"heat":0.0,"holes":0}
+	if item in ["LDR","Reostato"]: part.setting=0.5
+	if item=="Capacitor": part.voltage=0.0
+	if item=="Botão": part.pulse=0.0
+	return part
 
 func begin(item,id=0,stored=-1):
+	game.ui.lab.leave_view()
 	cancel()
 	if not id and stored<0 and (s.bag.get(item,0)<1 or catalog.items[item].dims==Vector3.ZERO): return false
 	var piece=s.parts[id].duplicate(true) if id else new_part(item)
@@ -138,6 +149,7 @@ func begin(item,id=0,stored=-1):
 	ghost=Node3D.new()
 	add_child(ghost)
 	visual(ghost,piece)
+	if catalog.items[piece.item].kind=="Elétrica": Models.build(ghost,piece,{})
 	for wire in wires.get_children():
 		if wire.get_meta("start",0) in ids: wire.hide()
 	for other in ids:
@@ -148,6 +160,7 @@ func begin(item,id=0,stored=-1):
 		ghost.add_child(sub)
 		sub.transform=nodes[id].transform.affine_inverse()*nodes[other].transform
 		visual(sub,s.parts[other])
+		if catalog.items[s.parts[other].item].kind=="Elétrica": Models.build(sub,s.parts[other],{})
 		pending.members.append({"local":sub.transform,"size":s.parts[other].size})
 	cursor=game.get_viewport().get_visible_rect().size*0.5
 	offset=Vector3.ZERO
@@ -236,8 +249,10 @@ func place():
 		selected=s.next
 		s.parts[selected]=p
 		s.next+=1
+	var demo=pending.has("plan") and catalog.items[p.item].kind=="Elétrica"
 	cancel()
 	rebuild()
+	if demo: game.ui.lab.focus(selected)
 	game.sound.play("colocar")
 	game.ui.toast("Posicionado • "+p.item)
 	return true
@@ -274,39 +289,58 @@ func unlink(id):
 var circuit=preload("res://electronics/circuit.gd").new()
 var pin=[]
 var rotors=[]
+const Models=preload("res://electronics/models.gd")
+var motors={}
+var buzzers=[]
+var pulses=[]
+var step_time=0.0
 func pin_position(p,side):
 	return p.pos+p.rot*Vector3(-0.115 if side==0 else 0.115,p.size.y/2+0.028,0)
 
 func electronics(n,p,id):
-	var on=circuits.has(id) and circuits[id].ma>0
-	for side in 2:
-		G.mesh(n,Vector3(-0.115 if side==0 else 0.115,p.size.y/2+0.014,0),Vector3(0.045,0.03,0.045),"ec442e" if side==0 else "111e2e","cyl")
-	match p.item:
-		"LED":
-			var led=G.mesh(n,Vector3(0,0.063,0),Vector3(0.119,0.12,0.119),"ffef66" if on else "762320","ball")
-			if on:
-				var mat=led.material_override.duplicate()
-				mat.emission_enabled=true
-				mat.emission=Color("fff352")
-				led.material_override=mat
-		"Motor":
-			G.mesh(n,Vector3(0,0.094,0),Vector3(0.052,0.06,0.052),"26323a","cyl")
-			var rotor=G.mesh(n,Vector3(0,0.132,0),Vector3(0.22,0.025,0.045),"ff9f35")
-			if on: rotors.append(rotor)
-		"Interruptor":
-			G.mesh(n,Vector3(0,0.056,0),Vector3(0.1,0.06,0.132),"85ed9d" if p.get("on",false) else "b57049").rotation.x=0.32 if p.get("on",false) else -0.32
-		"Resistor","Diodo","Fusível":
-			G.mesh(n,Vector3(0,0.057,0),Vector3(0.011,0.23,0.011),"a6bbc0","cyl").rotation.z=PI/2
-			var colors={"Resistor":"e6c597","Fusível":"94d9e0","Diodo":"18242b"}
-			G.mesh(n,Vector3(0,0.057,0),Vector3(0.062,0.163,0.062),colors[p.item],"cyl").rotation.z=PI/2
-			# 220 Ω ±5% (vermelho, vermelho, marrom, dourado), faixa do cátodo à direita.
-			var bands={"Resistor":[[-0.052,"c52b19"],[-0.024,"c52b19"],[0.004,"663314"],[0.05,"d1a24d"]],
-				"Diodo":[[0.05,"e9edf0"]],"Fusível":[[-0.07,"a6bbc0"],[0.07,"a6bbc0"]]}
-			for band in bands[p.item]:
-				G.mesh(n,Vector3(band[0],0.057,0),Vector3(0.064,0.014,0.064),band[1],"cyl").rotation.z=PI/2
-		"Bateria":
-			G.mesh(n,Vector3(0,0.012,0),Vector3(0.21,0.108,0.225),"eda634")
-			G.sign3(n,Vector3(0,0.02,0.115),"6 V",0,0.0013)
+	var rotor=Models.build(n,p,circuits.get(id,{}))
+	if rotor: motors[id]=rotor
+
+# Atualiza só os indicadores, sem destruir os colisores ao carregar um capacitor.
+func sync_outputs(refresh=true):
+	rotors.clear()
+	buzzers.clear()
+	pulses.clear()
+	for id in nodes:
+		var p=s.parts[id]
+		if catalog.items[p.item].kind!="Elétrica": continue
+		var reading=circuits.get(id,{})
+		if refresh: Models.update(nodes[id],p,reading)
+		if p.item=="Botão" and p.get("on",false): pulses.append(id)
+		if reading.get("active",false):
+			if motors.has(id): rotors.append(motors[id])
+			if p.item=="Buzzer": buzzers.append(id)
+
+func adjust(id,value):
+	var p=s.parts[id]
+	if p.item not in ["Reostato","LDR"]: return
+	p.setting=clampf(value,0,1)
+	circuits=circuit.evaluate(s)
+	sync_outputs()
+
+func advance(dt):
+	var refresh=false
+	for id in pulses:
+		var p=s.parts[id]
+		p.pulse=maxf(0,p.get("pulse",0.0)-dt)
+		if p.pulse<0.00001:
+			p.on=false
+			p.pulse=0.0
+			refresh=true
+	if refresh: circuits=circuit.evaluate(s)
+	if circuit.charging:
+		step_time+=minf(dt,0.25)
+		while step_time>=circuit.STEP and circuit.charging:
+			step_time-=circuit.STEP
+			circuits=circuit.advance(s)
+			refresh=true
+	else: step_time=0
+	if refresh: sync_outputs()
 
 func draw_links():
 	for n in wires.get_children(): clear_node(n)
@@ -318,7 +352,10 @@ func draw_links():
 			var end=pin_position(b,link.pb)
 			var positive=(a.item=="Bateria" and link.pa==0) or (b.item=="Bateria" and link.pb==0)
 			var negative=(a.item=="Bateria" and link.pa==1) or (b.item=="Bateria" and link.pb==1)
-			var lead=Profiles.cable(wires,start,end,"df3722" if positive else ("151c25" if negative else "f39921"))
+			var bend=Vector3.ZERO
+			if absf((end-start).dot(a.rot.x))>0.28 and a.rot.y.dot(b.rot.y)>0.9:
+				bend=a.rot*Vector3(0,0.135,0.31 if negative else -0.22)
+			var lead=Profiles.cable(wires,start,end,"df3722" if positive else ("151c25" if negative else "f39921"),bend)
 			lead.set_meta("start",link.a)
 		else:
 			var center=a.pos+a.rot*((a.rot.inverse()*(b.pos-a.pos)).clamp(-a.size/2,a.size/2))
@@ -362,13 +399,20 @@ func status(id):
 
 func toggle(id):
 	var p=s.parts[id]
-	p.on=not p.get("on",false)
-	rebuild()
+	if p.item=="Botão":
+		p.on=true
+		p.pulse=1.0
+	elif p.item=="Interruptor": p.on=not p.get("on",false)
+	else: return
+	circuits=circuit.evaluate(s)
+	sync_outputs()
 	game.ui.close()
+	if not game.ui.lab.selected: game.ui.lab.focus(id)
 	game.ui.toast(status(id))
 
 func _process(dt):
-	if game.ui.modal: return
+	if game.ui.modal or game.exiting or game.arrival or pending: return
+	advance(dt)
 	for rotor in rotors:
 		rotor.rotate_y(13*dt)
 
@@ -380,6 +424,10 @@ func blueprint(id):
 	for key in ids:
 		var p=s.parts[key].duplicate(true)
 		p.pos-=s.parts[id].pos
+		if p.item=="Capacitor": p.voltage=0.0
+		if p.item=="Botão":
+			p.on=false
+			p.pulse=0.0
 		p.heat=0.0
 		plan.parts[key]=p
 		plan.needs[p.item]=plan.needs.get(p.item,0)+1
@@ -416,6 +464,7 @@ func copy_plan(plan):
 		ghost.add_child(sub)
 		sub.transform=Transform3D(plan.parts[plan.first].rot.inverse())*Transform3D(p.rot,p.pos)
 		visual(sub,p)
+		if catalog.items[p.item].kind=="Elétrica": Models.build(sub,p,{})
 		pending.members.append({"local":sub.transform,"size":p.size})
 	update_preview()
 

@@ -51,7 +51,9 @@ func restore():
 		ui.toast("Nenhuma partida válida encontrada")
 		return
 	for key in work.catalog.items:
-		if not state.bag.has(key): state.bag[key]=0
+		if not state.bag.has(key):
+			# Kit de expansão para partidas antigas. Zero em estoque permanece zero.
+			state.bag[key]=4 if key in work.catalog.Components.EXTRAS else 0
 	life.s=state
 	world.sun.shadow_enabled=state.shadow
 	player.position=state.pos
@@ -82,7 +84,8 @@ func _notification(what):
 		if arrival:
 			arrival.finish()
 			return
-		if ui.modal: ui.close()
+		if ui.lab.lens: ui.lab.leave_view()
+		elif ui.modal: ui.close()
 		elif work.pending: work.cancel()
 		else: pause_menu()
 
@@ -94,7 +97,8 @@ func _physics_process(dt):
 	if arrival:
 		sound.tick(self)
 		return
-	if ui.modal: return
+	sound.buzzer(self)
+	if ui.modal or ui.lab.lens: return
 	player.step(dt,3.5 if state.food>10 else 2.6)
 	life.tick(dt)
 	sound.tick(self)
@@ -152,6 +156,7 @@ func interact():
 	elif action=="Dormir":
 		life.rest()
 	elif action=="Cozinha": life.kitchen()
+	elif action=="Eletrônica": ui.lab.open()
 	elif action=="Modelos": ui.plans()
 	elif action=="Ferramentas":
 		ui.category="Ferramentas"
@@ -171,6 +176,7 @@ func interact():
 func pause_menu():
 	ui.panel("Open Workshop Simulator")
 	ui.button(ui.rows,"Guia rápido",ui.help)
+	ui.button(ui.rows,"Bancada elétrica    /    6 V",ui.lab.open,true)
 	ui.button(ui.rows,"Salvar partida",func():
 		ui.close()
 		ui.toast("Partida salva" if save() else "Falha ao salvar"))
@@ -234,7 +240,7 @@ func use_on(id):
 		tween.tween_property(held,"position:z",-0.47,0.22)
 
 func _unhandled_input(event):
-	if arrival or exiting: return
+	if arrival or exiting or ui.lab.lens: return
 	if event.device!=InputEvent.DEVICE_ID_EMULATION and event is InputEventMouseButton and event.pressed and not ui.modal:
 		if event.button_index==MOUSE_BUTTON_LEFT:
 			if work.pending:

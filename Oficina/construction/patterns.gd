@@ -42,4 +42,41 @@ func examples(shop):
 	attach(2,3,"Fio")
 	attach(3,1,"Fio",1,1)
 	plans["Motor com chave"]=result
+	# Arquivos de exemplo usam a mesma baixa de estoque que uma montagem livre.
+	series(["Bateria","Botão","Buzzer"])
+	plans["Campainha de bancada"]=result
+	series(["Bateria","Reostato","Resistor 470 Ω","LED azul"])
+	plans["Luz regulável"]=result
+	series(["Bateria","LDR","LED verde"])
+	plans["Sensor de luz"]=result
+	modules(["Bateria","Interruptor","Resistor","Capacitor","Resistor 1 kΩ","LED"])
+	attach(1,2,"Fio",0,0)
+	attach(2,3,"Fio")
+	attach(3,4,"Fio")
+	attach(4,1,"Fio",1,1)
+	attach(4,5,"Fio",0,0)
+	attach(5,6,"Fio")
+	attach(6,1,"Fio",1,1)
+	plans["Reserva de carga"]=result
+	modules(["Bateria","Fusível","Lâmpada","Interruptor","Motor"])
+	attach(1,2,"Fio",0,0)
+	attach(2,3,"Fio")
+	attach(3,1,"Fio",1,1)
+	attach(2,4,"Fio")
+	attach(4,5,"Fio")
+	attach(5,1,"Fio",1,1)
+	plans["Teste do fusível"]=result
 	return plans
+
+func modules(list):
+	start()
+	for i in list.size():
+		var d=w.catalog.items[list[i]].dims
+		var x=i if i<4 else 7-i
+		add(list[i],Vector3(x*0.39,(d.y-0.14)/2,-0.33 if i>=4 else 0))
+
+func series(list):
+	modules(list)
+	attach(1,2,"Fio",0,0)
+	for i in range(2,list.size()): attach(i,i+1,"Fio")
+	attach(list.size(),1,"Fio",1,1)

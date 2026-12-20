@@ -1,5 +1,6 @@
 extends RefCounted
 # Preços unitários em créditos. Dimensões em metros.
+const Components=preload("res://electronics/components.gd")
 const CATEGORIES=["Madeira","Metal","Elétrica","Oficina","Ferragens","Ferramentas","Proteção","Consertos"]
 # Densidades de referência em kg/m³. Madeira seca, plástico PEAD, borracha
 # compacta, espuma de PU, vidro comum e isolante de lã mineral.
@@ -46,6 +47,8 @@ func _init():
 		add(row[0],"Metal",row[1],dims,row[2],null,"rod" if row[0]=="Tubo" else "box")
 	for row in [["Bateria",20,"263749"],["LED",4,"c43b25"],["Interruptor",7,"37556b"],["Resistor",3,"c5a375"],["Motor",29,"65767b"],["Diodo",4,"24323b"],["Fusível",5,"ebe4c5"],["Conector",3,"e59631"],["Placa",10,"25766a"]]:
 		add(row[0],"Elétrica",row[1],Vector3(0.32,0.14 if row[0] in ["Bateria","Motor"] else 0.06,0.22),row[2],0.2)
+	for key in Components.EXTRAS:
+		add(key,"Elétrica",Components.EXTRAS[key],Vector3(0.32,0.06,0.22),"185c54",0.2)
 	for row in [["Plástico",7,"e77943"],["Borracha",5,"232627"],["Espuma",4,"f7ddac"],["Vidro",9,"94d9e0"],["Isolante",3,"556993"]]:
 		add(row[0],"Oficina",row[1],Vector3(0.58,0.05,0.36),row[2])
 
@@ -73,6 +76,7 @@ func starter():
 func describe(id):
 	if id in REPAIRS.TASKS: return REPAIRS.TASKS[id][3]+"  •  "+REPAIRS.TASKS[id][1]
 	var item=items[id]
+	if id in Components.RATINGS: return Components.RATINGS[id]
 	if id=="Tubo":
 		return "Aço  •  Ø%.0f × %.0f mm  •  parede %d mm  /  %.2f kg" % [item.dims.y*1000,item.dims.x*1000,WALL_MM,item.kg]
 	if id=="Eixo":

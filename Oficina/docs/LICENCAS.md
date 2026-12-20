@@ -17,3 +17,7 @@ As seis texturas difusas da pasta assets/superficies foram reduzidas de 1024 par
 - [Plywood](https://polyhaven.com/a/plywood), [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02), [Asphalt 02](https://polyhaven.com/a/asphalt_02) e [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock), por Rob Tuytel.
 - [Plastered Wall 02](https://polyhaven.com/a/plastered_wall_02), por Charlotte Baglioni.
 - [Laminate Floor 02](https://polyhaven.com/a/laminate_floor_02), fotografia de Charlotte Baglioni e processamento de Dario Barresi.
+
+## Módulos de bancada da versão 0.5.0
+
+As malhas de [19 componentes](ModelosEletronicos.md) foram criadas especificamente para o jogo em GDScript, com suportes ampliados. As referências técnicas estão nos guias de [elétrica](Eletrica.md) e [eletrônica](Eletronica.md). Não há fotografias, desenhos nem modelos de fabricantes incorporados aos módulos. O som do buzzer é sintetizado localmente.

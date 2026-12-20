@@ -39,19 +39,23 @@ static func pipe(parent,dims,color):
 	n.scale=dims
 	return n
 
-static func cable(parent,a,b,color):
+static func cable(parent,a,b,color,bend=Vector3.ZERO):
 	var st=SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var delta=b-a
-	var side=delta.cross(Vector3.UP)
-	if side.length()<0.0001: side=Vector3.RIGHT
+	# Curva de Bézier. Os retornos longos contornam as peças pelo lado.
+	var offset=bend if bend.length()>0 else Vector3.UP*clampf(delta.length()*0.34,0.067,0.2)
+	var side=delta.cross(offset)
+	if side.length()<0.0001:
+		side=Vector3.RIGHT
+		offset+=Vector3.BACK*0.06
 	side=side.normalized()
-	var height=clampf(delta.length()*0.26,0.055,0.18)
 	var previous=[]
-	for step in 9:
-		var t=step/8.0
-		var center=a+delta*t+Vector3.UP*height*4*t*(1-t)
-		var tangent=(delta+Vector3.UP*height*4*(1-2*t)).normalized()
+	var steps=16 if delta.length()>0.3 else 8
+	for step in steps+1:
+		var t=step/float(steps)
+		var center=a.bezier_interpolate(a+offset,b+offset,b,t)
+		var tangent=a.bezier_derivative(a+offset,b+offset,b,t).normalized()
 		var up=tangent.cross(side)
 		var ring=[]
 		for i in 6:

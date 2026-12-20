@@ -17,3 +17,12 @@
 - O roteiro de renderização inclui casa, bairro, ferramentas, primeira pessoa, peças, circuitos, chuva e noite. A validação de Android em hardware e a medição de desempenho em dispositivos de entrada continuam pendentes.
 - Verificação no Godot 4.8 Linux, 14 suítes e 41 registros PASS em TESTES.log. Foram geradas 31 capturas no renderizador Compatibility com Mesa por software. O driver não oferece ajuste de V-Sync. A iluminação noturna acende ao anoitecer.
 - Android 0.4.0, código 5, pacote org.openworkshop.oficina, Android 7 ou superior, ARM de 32 e 64 bits. APK de teste com assinaturas v2 e v3 e certificado da versão 0.3.1, validado por apksigner, zipalign -P 16, inspeção de manifesto e integridade ZIP. Conferidas 68 cenas de modelos importados no pacote. O ADB não listou aparelhos.
+
+## 0.5.0 — Bancada de 6 V
+
+- Pesquisa de fundamentos de elétrica e eletrônica documentada com fontes nos dois guias. Integração de 19 modelos de bancada, dez itens novos, cinco novas montagens, monitor, câmera ampliada, indicação da peça selecionada e áudio de campainha.
+- Foram adicionados dois valores de resistor, LEDs azul e verde, botão momentâneo, lâmpada, buzzer, reostato, LDR e capacitor eletrolítico. O circuito atualiza a carga sem reconstruir as malhas estáticas. A intensidade luminosa depende das leituras simuladas.
+- Os planos predial, de interface, história e port para Unity são documentos de evolução. A versão de jogo entregue continua em Godot, com a bancada em corrente contínua, e mantém os quatro pedidos originais.
+- Em tests/lab.gd, um circuito de 1 kΩ e 1.000 µF alimentado por 6 V chegou a 3,739 V em um segundo. A previsão contínua é 3,793 V. A diferença de cerca de 0,054 V decorre da aproximação numérica. O teste inclui descarga sem bateria, polaridade, carga após restauração e recuperação do fusível.
+- Em tests/components.gd, inspeção de malhas, interruptor, botão e luminosidade. Para reproduzir as capturas em uma sessão gráfica, use o Godot com -s tests/components.gd e -s tests/lab_render.gd em execuções separadas. As saídas vão para /tmp.
+- A rodada em Godot 4.8 no Linux passou nas 16 suítes e gerou 49 registros PASS. Foram renderizadas as sete montagens de bancada e quatro vistas ampliadas via Mesa. A tela virtual não permite configurar V-Sync. O APK Android 0.5.0, código 6, passou em apksigner (v2/v3), zipalign com páginas de 16 KiB e verificação de integridade ZIP. O certificado coincide com o da 0.4.0. Não havia dispositivo conectado ao ADB para testar instalação, som, desempenho ou tela de toque física.

@@ -19,6 +19,10 @@ func part(p):
 		if not is_finite(p[k]) or p[k]<0: return false
 	if not p.holes is int or p.holes>5 or not p.quality is int: return false
 	if not p.get("paint","") is String or not p.get("on",false) is bool: return false
+	for field in ["setting","voltage","pulse"]:
+		if not p.has(field): continue
+		var limit=6.0 if field=="voltage" else 1.0
+		if typeof(p[field]) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(p[field]) or p[field]<0 or p[field]>limit: return false
 	if p.has("paint") and not p.paint.is_valid_html_color(): return false
 	if catalog.items[p.item].dims==Vector3.ZERO: return false
 	return inventory(p.get("used"))
@@ -31,6 +35,9 @@ func assembly(parts,links):
 		if not link is Dictionary or not link.get("type") is String: return false
 		if not parts.has(link.get("a")) or not parts.has(link.get("b")) or link.a==link.b: return false
 		if not inventory(link.get("used")) or not link.get("cost") is int or link.cost<0: return false
+		if link.type=="Fio":
+			for key in [link.a,link.b]:
+				if catalog.items[parts[key].item].kind!="Elétrica": return false
 		if link.type=="Fio" and (not link.get("pa") in [0,1] or not link.get("pb") in [0,1]): return false
 	return true
 

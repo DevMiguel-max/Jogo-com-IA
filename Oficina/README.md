@@ -1,12 +1,32 @@
-# Open Workshop Simulator 0.4.0
+# Open Workshop Simulator 0.5.0
 
 Protótipo 3D offline em português. Projeto Godot 4.8 estável, GDScript e renderizador Compatibility. O jogo começa com 2.800 créditos, materiais, equipamentos e a oficina aberta. Não há ordem obrigatória para as atividades.
 
 ## Instalação
 
-- **Android** — use Oficina-0.4.0.apk em um celular ARM com Android 7 ou mais recente e suporte ao OpenGL ES 3. Abra o APK no aparelho. Se o Android solicitar, permita a instalação para o aplicativo que abriu o arquivo. Esta é uma versão de depuração assinada para testes pessoais. O identificador é org.openworkshop.oficina. A versão 0.4.0 usa o mesmo certificado da versão 0.3.1. Prefira atualizar sem remover os dados.
-- **Linux x86_64** — extraia o arquivo ZIP, entre na pasta, execute `chmod +x Oficina-0.4.0.x86_64` se necessário e abra `./Oficina-0.4.0.x86_64`. O pacote de dados está incorporado.
+- **Android** — use Oficina-0.5.0.apk em um celular ARM com Android 7 ou mais recente e suporte ao OpenGL ES 3. Abra o APK no aparelho. Se o Android solicitar, permita a instalação para o aplicativo que abriu o arquivo. Esta é uma versão de depuração assinada para testes pessoais. O identificador é org.openworkshop.oficina. A versão 0.5.0 usa o mesmo certificado da versão 0.4.0. Prefira atualizar sem remover os dados.
+- **Linux x86_64** — extraia o arquivo ZIP, entre na pasta, execute `chmod +x Oficina-0.5.0.x86_64` se necessário e abra `./Oficina-0.5.0.x86_64`. O pacote de dados está incorporado.
 - **Fonte** — extraia a pasta Oficina inteira. Importe project.godot no editor padrão Godot 4.8 e aguarde a importação dos recursos. Pressione F5. Main.tscn gera a casa e o bairro quando a partida começa. O editor 3D mostra o nó raiz antes da execução.
+
+## Bancada elétrica da versão 0.5.0
+
+Em **Menu → Bancada elétrica / 6 V**, escolha **Campainha de bancada**. Mire no tampo livre, toque em **Colocar** e em **Pressionar**. O botão fecha por um segundo. O buzzer emite um tom enquanto recebe pelo menos 3 V na polaridade correta. Aproxime-se para ouvi-lo.
+
+**Ampliar bancada** abre a câmera de cima. Toque em um suporte para medir tensão e corrente. A borda verde acompanha a seleção. **Medir** percorre as peças. O botão ao lado atua na chave, no reostato ou no sensor. Para voltar à câmera normal, use **Voltar à oficina**. O × fecha o monitor. Para reabrir, escolha a peça e **Monitorar circuito**.
+
+| Experimento | O que observar |
+|---|---|
+| Luz regulável | O resistor de 470 Ω limita a corrente do LED azul. Avance o reostato de 0 a 1 kΩ e compare o brilho. |
+| Sensor de luz | Varie a iluminação simulada do LDR. O sensor iluminado conduz mais e o LED verde acende. |
+| Reserva de carga | Ligue por dois segundos e desligue. O capacitor de 1.000 µF mantém o LED aceso por um instante. Toque no capacitor para acompanhar a tensão. |
+| Teste do fusível | A lâmpada consome 100 mA. Ao ligar o motor, a demanda ultrapassa 250 mA. Desligue o ramo do motor para rearmar. |
+| Luminária de bancada e Motor com chave | As duas montagens anteriores continuam disponíveis e servem aos pedidos dos vizinhos. |
+
+Para experimentar livremente, escolha **Componentes**. Os dez novos itens entram com quatro unidades de cada em uma nova partida e em partidas da 0.4.0 que ainda não os tinham. As conexões e montagens continuam a consumir estoque. O capacitor conserva sua carga entre salvamentos. As cópias de um modelo começam descarregadas.
+
+- [Elétrica do zero](docs/Eletrica.md) e [Eletrônica do zero](docs/Eletronica.md) trazem experiências, referências e previsões.
+- [Modelos dos componentes](docs/ModelosEletronicos.md) descreve o formato, as marcações e a escala didática.
+- Os quatro documentos de planejamento tratam de [elétrica predial](docs/PlanoPredial.md), [interface móvel](docs/PlanoInterface.md), [história e missões opcionais](docs/PlanoHistoria.md) e [port para Unity](docs/PlanoUnity.md). São propostas futuras.
 
 ## Realismo da versão 0.4.0
 
@@ -51,9 +71,9 @@ Em **Menu → Transferir partida**, copie o código e guarde-o como texto. No de
 1. Instale o Godot padrão 4.8 estável e seus modelos oficiais pela opção de gerenciar modelos de exportação. Confira android_debug.apk, android_release.apk e version.txt na pasta 4.8.stable.
 2. Instale OpenJDK 21, o Android SDK e as ferramentas de linha de comando do Google. No SDK Manager selecione Platform Tools, Command-line Tools (latest), Android SDK Platform 36 e Build Tools 36.1.0. Também é possível usar `sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0" "cmdline-tools;latest"`. Confira as licenças do SDK. O preset emprega o modelo pré-compilado, com Gradle desabilitado.
 3. Configure Java SDK Path, Android SDK Path e a chave de depuração nas configurações do editor, em Export → Android. O editor pode criar uma chave local. Outra opção é executar `keytool -genkeypair -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 -dname "CN=Android Debug,O=Android,C=US"` fora do projeto. Nunca use essa chave para publicação.
-4. No editor use Projeto → Exportar → Android → Exportar projeto com depuração. No Linux, com godot, unzip, apksigner e aapt no PATH, execute `build/android.sh Oficina-0.4.0`. A variável GODOT pode apontar ao executável 4.8. O resultado vai para ../builds. O projeto não contém chaves privadas. Uma chave diferente impede instalar por cima do APK entregue. Transfira o save antes de remover uma instalação anterior.
-5. Confira com `apksigner verify --verbose Oficina-0.4.0.apk` e `zipalign -c -P 16 4 Oficina-0.4.0.apk`. Com depuração USB autorizada e aparelho conectado, use `adb install -r Oficina-0.4.0.apk`.
-6. Para Linux instale o modelo Linux e rode `godot --headless --export-release Linux ../builds/Oficina-0.4.0.x86_64`.
+4. No editor use Projeto → Exportar → Android → Exportar projeto com depuração. No Linux, com godot, unzip, apksigner e aapt no PATH, execute `build/android.sh Oficina-0.5.0`. A variável GODOT pode apontar ao executável 4.8. O resultado vai para ../builds. O projeto não contém chaves privadas. Uma chave diferente impede instalar por cima do APK entregue. Transfira o save antes de remover uma instalação anterior.
+5. Confira com `apksigner verify --verbose Oficina-0.5.0.apk` e `zipalign -c -P 16 4 Oficina-0.5.0.apk`. Com depuração USB autorizada e aparelho conectado, use `adb install -r Oficina-0.5.0.apk`.
+6. Para Linux instale o modelo Linux e rode `godot --headless --export-release Linux ../builds/Oficina-0.5.0.x86_64`.
 
 ## Organização e testes
 
@@ -67,6 +87,6 @@ Em **Menu → Transferir partida**, copie o código e guarde-o como texto. No de
 
 - A instalação e o desempenho no aparelho Android continuam sem teste. Os testes de entrada são eventos sintéticos no Godot Linux. As cenas e o áudio são leves, com sombras desligadas inicialmente. Projetos muito grandes ainda podem causar quedas de desempenho ao reconstruir as peças.
 - A montagem mantém as peças fixas por padrão. Há colisão por caixas, apoio vertical opcional e articulação de um ramo em passos de 90 graus. Não há tombamento por torque, transmissão completa de engrenagens nem simulação contínua de massa e atrito. O peso é calculado e exibido. O corte é central, a conformação altera dimensões e os furos são marcas persistentes. A bancada não executa usinagem volumétrica.
-- Os circuitos são de corrente contínua, com até 68 nós e 20 iterações, baterias em paralelo, quedas fixas de diodo e LED e motor resistivo de 30 Ω. Sem transientes, capacitores, transistores ou relés. Os módulos elétricos foram ampliados para o toque. Os limites de segurança são regras da simulação, sem finalidade de orientar montagens reais. O catálogo e os modelos de ferramentas cobrem um subconjunto da especificação. Algumas ferramentas compartilham modelos, gestos ou sons. O painel representa o acesso às ferramentas do inventário.
+- Os circuitos são de corrente contínua, com até 68 nós e 20 iterações, baterias em paralelo, quedas fixas de diodo e LED e motor resistivo de 30 Ω. O capacitor usa integração numérica em passos de 50 ms, com resultados aproximados para variações rápidas. A lâmpada e o buzzer têm carga resistiva simplificada. A luz do LDR é ajustada manualmente. Ainda não há transistores nem relés. Os módulos elétricos foram ampliados para o toque. Os limites de segurança são regras da simulação, sem finalidade de orientar montagens reais. O catálogo e os modelos de ferramentas cobrem um subconjunto da especificação. Algumas ferramentas compartilham modelos, gestos ou sons. O painel representa o acesso às ferramentas do inventário.
 - Há quatro serviços, três tipos de conserto, preparo direto de refeições e horários simplificados. O bairro tem limites, fachadas externas e garagem simples. Não há expansão estrutural automática da casa. Construções livres podem ocupar o espaço disponível.
 - A interface está em português e usa paisagem. Nem todas as combinações de ferramentas, tamanhos de tela, versões de Android e rotas de menu foram testadas.

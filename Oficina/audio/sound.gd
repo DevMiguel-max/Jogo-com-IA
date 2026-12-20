@@ -1,5 +1,6 @@
 extends Node
 var effects={}
+var alarm=AudioStreamPlayer.new()
 var ambient=AudioStreamPlayer.new()
 var music=AudioStreamPlayer.new()
 var voices=[]
@@ -17,6 +18,8 @@ func _ready():
 		effects[key]=synth(key)
 	effects["ui"]=preload("res://assets/click_001.ogg")
 	effects["colocar"]=preload("res://assets/bong_001.ogg")
+	add_child(alarm)
+	alarm.stream=synth("alarme")
 	add_child(ambient)
 	add_child(music)
 	music.stream=effects["música"]
@@ -27,7 +30,7 @@ func synth(key):
 	var clip=AudioStreamWAV.new()
 	clip.format=AudioStreamWAV.FORMAT_16_BITS
 	clip.mix_rate=12000
-	var looped=key in ["oficina","rua","casa","chuva","música"]
+	var looped=key in ["alarme","oficina","rua","casa","chuva","música"]
 	var count=96000 if key=="música" else (24000 if looped else 6600)
 	var bytes=PackedByteArray()
 	bytes.resize(count*2)
@@ -55,6 +58,7 @@ func synth(key):
 			"giro": x=sin(a*155)*0.17+smooth*0.4
 			"cozinha": x=noise*0.2+smooth*0.2
 			"estanho": x=noise*0.13+sin(a*780)*0.07
+			"alarme": x=0.24*sin(a*1850)+0.06*sin(a*3700)
 			"teste": x=sin(a*660)*0.17*exp(-9*t)
 		var fade=minf(1,minf(i,count-i)/180.0)
 		bytes.encode_s16(i*2,clampi(int(x*fade*28000),-32767,32767))
@@ -63,6 +67,17 @@ func synth(key):
 		clip.loop_mode=AudioStreamWAV.LOOP_FORWARD
 		clip.loop_end=count
 	return clip
+
+func buzzer(game):
+	var nearest=8.0
+	if not game.ui.modal and not game.work.pending:
+		for id in game.work.buzzers:
+			nearest=minf(nearest,game.player.pivot.global_position.distance_to(game.state.parts[id].pos))
+	if nearest>=8:
+		if alarm.playing: alarm.stop()
+		return
+	alarm.volume_db=-8-3.0*nearest
+	if not alarm.playing: alarm.play()
 
 func tick(game):
 	var p=game.player.position

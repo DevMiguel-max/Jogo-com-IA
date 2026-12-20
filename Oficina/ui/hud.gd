@@ -1,4 +1,5 @@
 extends CanvasLayer
+var lab
 var root=Control.new()
 var game
 var hint
@@ -93,6 +94,7 @@ func _ready():
 	layout(button(root,"Pular",func(): game.player.jump=true),Vector2.ONE,Vector2(-154,-183),Vector2(124,60))
 	regular.append(buttons[-1])
 	regular.append(buttons[-2])
+	lab=preload("res://ui/lab.gd").new(self)
 
 func pad(r):
 	radius=r
@@ -104,9 +106,10 @@ func toast(msg):
 	message_time=3.3
 
 func _process(dt):
+	lab.update()
 	message_time-=dt
 	notice.visible=message_time>0
-	hint.visible=hint.text!=""
+	hint.visible=hint.text!="" and not lab.lens
 
 func reset_gestures():
 	pad_id=-1
@@ -165,6 +168,12 @@ func _input(e):
 	if game.arrival:
 		if e is InputEventKey and e.pressed: game.arrival.finish()
 		return
+	if lab.lens:
+		if e is InputEventKey and e.pressed and e.keycode==KEY_ESCAPE: lab.leave_view()
+		elif e is InputEventScreenTouch and e.pressed: lab.tap_view(e.position)
+		elif e is InputEventMouseButton and e.device!=InputEvent.DEVICE_ID_EMULATION and e.pressed and e.button_index==MOUSE_BUTTON_LEFT: lab.tap_view(e.position)
+		get_viewport().set_input_as_handled()
+		return
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode==KEY_ESCAPE:
 			if modal: close()
@@ -175,7 +184,7 @@ func _input(e):
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			for b in buttons:
-				if b.is_visible_in_tree() and b.get_global_rect().has_point(e.position):
+				if not b.disabled and b.is_visible_in_tree() and b.get_global_rect().has_point(e.position):
 					get_viewport().set_input_as_handled()
 					b.pressed.emit()
 					return
@@ -352,16 +361,7 @@ func piece(id):
 	if p.item in w.catalog.REPAIRS.TASKS:
 		label(rows,"Reparado" if p.get("repaired",false) else w.catalog.describe(p.item),20)
 	if w.catalog.items[p.item].kind=="Elétrica":
-		var ratings={"Fusível":"Rearmável • 250 mA","Resistor":"220 Ω • tolerância de 5%","LED":"2 V • limite de 30 mA","Bateria":"6 V CC • limite de 600 mA","Motor":"6 V • 200 mA nominais","Diodo":"Queda direta de 0,6 V"}
-		if ratings.has(p.item): label(rows,ratings[p.item],20)
-		if w.s.tool=="Multímetro": label(rows,w.circuit.reading(id),20)
-		if p.item=="Interruptor": button(rows,"Desligar" if p.get("on",false) else "Ligar",w.toggle.bind(id),true)
-		var pair=line(rows)
-		for i in 2:
-			var b=button(pair,"Terminal +   /   vermelho" if not i else "Terminal −   /   preto",terminal.bind(id,i))
-			b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		label(rows,"Equipe Alicate ou Ferro de solda e toque nos dois terminais.",18)
-		if w.pin: label(rows,"Primeiro terminal   /   #%d   %s" % [w.pin[0],"+" if not w.pin[1] else "−"],18)
+		lab.inspect(id)
 	button(rows,"Avaliar e vender",evaluate.bind(id),true)
 	var copies=line(rows)
 	button(copies,"Salvar modelo",w.save_plan.bind(id))

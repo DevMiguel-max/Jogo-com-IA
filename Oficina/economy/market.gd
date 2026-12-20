@@ -1,4 +1,5 @@
 extends RefCounted
+const Components=preload("res://electronics/components.gd")
 const JOBS={
 	"Lia":["Prateleira","Duas peças de madeira unidas, com acabamento.",420],
 	"Caio":["Suporte de aço","Duas peças de metal soldadas, com ao menos um furo.",850],
@@ -11,12 +12,13 @@ func controlled(ids,load_name):
 	var trial={"parts":{},"links":[]}
 	for id in ids:
 		var piece=w.s.parts[id]
-		trial.parts[id]={"item":piece.item,"on":false}
+		trial.parts[id]=piece.duplicate()
+		if piece.item=="Interruptor": trial.parts[id].on=false
 	for link in w.s.links:
 		if link.a in trial.parts and link.type=="Fio": trial.links.append(link)
 	var off=preload("res://electronics/circuit.gd").new().evaluate(trial)
 	for id in ids:
-		if trial.parts[id].item!=load_name or w.circuits.get(id,{}).get("ma",0)<=0: continue
+		if (trial.parts[id].item not in Components.LEDS if load_name=="LED" else trial.parts[id].item!=load_name) or w.circuits.get(id,{}).get("ma",0)<=0: continue
 		if off.get(id,{}).get("ma",0)==0: return true
 	return false
 
@@ -49,13 +51,14 @@ func quote(id):
 		holes+=p.holes
 		labor+=p.labor
 		if w.circuits.has(key) and w.circuits[key].ma>0:
-			names.append(p.item)
+			names.append("Resistor" if p.item in Components.RESISTORS else p.item)
 			if p.item=="Motor":
 				function+=125
 				motor=true
-			elif p.item=="LED":
+			elif p.item in Components.LEDS:
 				function+=70
 				lit=true
+			elif p.item in ["Buzzer","Lâmpada"] and w.circuits[key].get("active",false): function+=85
 			else: function+=8
 	for link in s.links:
 		if link.a in ids:

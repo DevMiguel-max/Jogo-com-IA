@@ -69,4 +69,17 @@ PASS interaction rays for 7 fixtures
 PASS recovery from a saved position inside the new desk
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
+PASS upgrade kit, 10 purchases and legacy save
+RC t=1 s  3.73866294426111
+PASS RC charge and discharge, reversed capacitor, parallel lamp and buzzer
+PASS live workbench camera, ray selection, return to first person
+PASS touch lab, bell, timed button, audio starts and stops
+PASS blue and green LEDs, rheostat and LDR controls, sale floor
+PASS live discharge, saved voltage, no copied charge, invalid voltage rejected
+PASS 19 distinct component modules and fuse reset
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS 19 models, switch/button morph, LED and bulb refresh
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
 PASS save, stop audio and quit

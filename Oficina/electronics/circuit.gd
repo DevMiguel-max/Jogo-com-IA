@@ -2,14 +2,30 @@ extends RefCounted
 
 # Rede CC de bancada. Cada terminal par é vermelho e cada ímpar é preto.
 # Fios ideais unem nós. Uma resistência pequena nos contatos permite medir corrente.
+const Components=preload("res://electronics/components.gd")
+const STEP=0.05
+const CAPACITANCE=0.001
 const SUPPLY=6.0
 const CONTACT=0.001
 const FUSE_LIMIT=0.25
 const MAX_NODES=68
 const OHMS={"Motor":30.0,"Resistor":220.0,"Fusível":CONTACT,"LED":CONTACT,
-	"Diodo":CONTACT,"Conector":CONTACT,"Interruptor":CONTACT,"Placa":CONTACT}
-const DROP={"LED":2.0,"Diodo":0.6}
+	"Diodo":CONTACT,"Conector":CONTACT,"Interruptor":CONTACT,"Placa":CONTACT,
+	"Resistor 470 Ω":470.0,"Resistor 1 kΩ":1000.0,"LED azul":CONTACT,"LED verde":CONTACT,
+	"Lâmpada":60.0,"Buzzer":200.0,"LDR":100000.0,"Reostato":500.0,"Botão":CONTACT,
+	"Capacitor":STEP/CAPACITANCE}
+const DROP={"LED":2.0,"LED azul":3.2,"LED verde":2.2,"Diodo":0.6}
 var results={}
+var charging=false
+
+# Euler implícito. Somente o relógio da simulação altera a carga, nunca a
+# consulta do multímetro, da venda ou do modelo salvo.
+func advance(s):
+	for id in results:
+		var r=results[id]
+		if r.has("next_voltage") and s.parts.has(id):
+			s.parts[id].voltage=r.next_voltage
+	return evaluate(s)
 
 func connect_pair(graph,a,b):
 	if not graph.has(a): graph[a]=[]
@@ -29,6 +45,7 @@ func flood(graph,start,visited,tag):
 	return found
 
 func evaluate(s):
+	charging=false
 	results={}
 	var cables={}
 	var groups={}
@@ -38,7 +55,7 @@ func evaluate(s):
 		connect_pair(groups,link.a,link.b)
 	var seen={}
 	for id in s.parts:
-		if s.parts[id].item!="Bateria" or seen.has(id): continue
+		if s.parts[id].item not in ["Bateria","Capacitor"] or seen.has(id): continue
 		var group=flood(groups,id,seen,id)
 		var nets={}
 		var count=0
@@ -51,14 +68,21 @@ func evaluate(s):
 					count+=1
 		var status=solve(s.parts,group,nets,count,batteries)
 		if status:
-			for battery in batteries:
-				results[battery]={"v":SUPPLY,"ma":0.0,"status":status}
+			for key in group:
+				if key not in batteries and s.parts[key].item!="Capacitor": continue
+				results[key]={"v":SUPPLY if key in batteries else parts_voltage(s.parts[key]),"ma":0.0,"status":status,"active":false}
 	return results
+
+func parts_voltage(piece):
+	return piece.get("voltage",0.0) if piece.item=="Capacitor" else 0.0
 
 func solve(parts,group,nets,count,batteries):
 	if count>MAX_NODES: return "Rede complexa"
-	var pos=nets[batteries[0]*2]
-	var neg=nets[batteries[0]*2+1]
+	var pos=-1
+	var neg=nets[group[0]*2+1]
+	if batteries:
+		pos=nets[batteries[0]*2]
+		neg=nets[batteries[0]*2+1]
 	if pos==neg: return "Curto na bateria"
 	for id in batteries:
 		if nets[id*2]!=pos or nets[id*2+1]!=neg:
@@ -67,9 +91,12 @@ func solve(parts,group,nets,count,batteries):
 	for key in group:
 		var item=parts[key].item
 		if not OHMS.has(item): continue
+		var resistance=OHMS[item]
+		if item in ["Reostato","LDR"]:
+			resistance=maxf(CONTACT,Components.ohms(item,parts[key].get("setting",0.5)))
 		branches.append({"id":key,"item":item,"a":nets[key*2],"b":nets[key*2+1],
-			"r":OHMS[item],"drop":DROP.get(item,0.0),
-			"closed":item!="Interruptor" or parts[key].get("on",false)})
+			"r":resistance,"drop":DROP.get(item,parts_voltage(parts[key])),
+			"closed":item not in ["Interruptor","Botão"] or parts[key].get("on",false)})
 	var tripped=false
 	# Diodos conduzem apenas com polarização direta. Ao abrir um fusível,
 	# recalculamos as tensões para manter os outros ramos em funcionamento.
@@ -80,7 +107,7 @@ func solve(parts,group,nets,count,batteries):
 		for e in branches:
 			e.dv=volts[e.a]-volts[e.b]
 			e.current=(e.dv-e.drop)/e.r if e.closed else 0.0
-			if e.drop and ((e.closed and e.dv<e.drop-1e-8) or (not e.closed and e.dv>e.drop+1e-8)):
+			if (e.item in DROP or e.item=="Buzzer") and ((e.closed and e.dv<e.drop-1e-8) or (not e.closed and e.dv>e.drop+1e-8)):
 				e.closed=not e.closed
 				changed=true
 		if changed: continue
@@ -92,7 +119,8 @@ func solve(parts,group,nets,count,batteries):
 		if changed: continue
 		var total=0.0
 		for e in branches:
-			if e.item=="LED" and e.current>0.0300001: return "Curto ou sobrecarga no LED"
+			if e.item=="Capacitor" and e.dv< -0.01: return "Capacitor invertido"
+			if e.item in Components.LEDS and e.current>0.0300001: return "Curto ou sobrecarga no LED"
 			if e.a==pos: total+=e.current
 			if e.b==pos: total-=e.current
 		if total>0.6000001: return "Curto ou sobrecarga"
@@ -105,9 +133,24 @@ func solve(parts,group,nets,count,batteries):
 			var state="Em operação" if ma else "Sem corrente"
 			if not e.closed:
 				if e.item=="Fusível": state="Fusível desarmado"
-				elif e.item=="Interruptor": state="Interruptor aberto"
+				elif e.item in ["Interruptor","Botão"]: state=e.item+" aberto"
 				elif e.dv<0: state="Polaridade invertida"
-			results[e.id]={"v":absf(e.dv),"ma":ma,"status":state}
+			var reading={"v":absf(e.dv),"ma":ma,"status":state,"active":ma>0}
+			if e.item=="Capacitor":
+				var target=clampf(e.dv,0.0,SUPPLY)
+				var delta_v=target-e.drop
+				reading.next_voltage=target
+				reading.v=e.drop
+				reading.status="Carga estável"
+				if absf(delta_v)>0.00001:
+					charging=true
+					reading.status="Carregando" if delta_v>0 else "Descarregando"
+			elif e.item=="Buzzer":
+				reading.active=e.dv>=2.99999 and ma>0
+				if not reading.active and ma: reading.status="Tensão insuficiente"
+			elif e.item=="Lâmpada":
+				reading.active=reading.v>=0.6
+			results[e.id]=reading
 		return ""
 	return "Rede complexa"
 
@@ -132,10 +175,10 @@ func voltages(n,branches,pos,neg):
 		rows[e.b][e.a]-=g
 		rows[e.a][n]+=e.drop*g
 		rows[e.b][n]-=e.drop*g
-	for fixed in [pos,neg]:
+	for fixed in ([pos,neg] if pos>=0 else [neg]):
 		rows[fixed].fill(0.0)
 		rows[fixed][fixed]=1.0
-	rows[pos][n]=SUPPLY
+	if pos>=0: rows[pos][n]=SUPPLY
 	# Eliminação de Gauss com pivotamento parcial.
 	for k in n:
 		var pivot=k
