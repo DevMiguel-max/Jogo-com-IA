@@ -1,46 +1,47 @@
-# Open Workshop Simulator
+# Open Workshop Simulator · Oficina 07
 
-**[Baixar APK Android 0.5.0 (62,9 MB)](https://github.com/DevMiguel-max/Jogo-com-IA/raw/refs/heads/main/builds/Oficina-0.5.0.apk)**
+**0.6.0 em validação** · Unity 6.3 LTS · C# · Android em paisagem · um jogador, offline
 
-Protótipo de oficina 3D em português, para um jogador, com funcionamento offline. Requer Android 7 ou superior, processador ARM de 32 ou 64 bits e OpenGL ES 3. APK assinado para testes pessoais. A instalação em celular ainda não foi verificada.
+Abra a pasta [UnityOficina](UnityOficina) no Unity Hub com o Editor **6000.3.31f1**. Abra `Assets/Scenes/Oficina.unity` e pressione Play. O objeto Oficina cria a casa, o bairro, o personagem e a interface ao iniciar. Os arquivos em `Assets/Resources` já estão convertidos. O jogo usa o renderizador integrado, entrada clássica e módulos da Unity.
 
-Se o download não iniciar, abra [o arquivo no GitHub](builds/Oficina-0.5.0.apk) e selecione **Download raw file**.
+A versão atual contém apenas o projeto Unity. O [APK anterior](https://github.com/DevMiguel-max/Jogo-com-IA/releases/tag/v0.5.0) e os [fontes antigos](https://github.com/DevMiguel-max/Jogo-com-IA/tree/v0.5.0) ficaram na versão 0.5.0.
 
-Para começar, escolha **Menu → Bancada elétrica / 6 V → Campainha de bancada**. Coloque a montagem na mesa e toque em **Pressionar**. Use **Ampliar bancada** para medir cada peça.
+## Primeiros projetos
 
-![Circuito de 6 V com capacitor](imagens/capacitor.jpg)
+- Arraste a área livre para olhar, use o joystick para andar e mire no centro para interagir. A mochila permite equipar ferramentas e arrastar materiais para uma superfície. Ajuste o encaixe, a grade, a rotação e a posição antes de colocar.
+- Comece com uma tábua e dois apoios. Marque uma referência, encoste a outra peça e use a ferramenta de união. Na ficha da peça, guarde o modelo, desmonte ou consulte a avaliação antes de vender. A base é o custo dos insumos multiplicado por 2,5 e arredondado para cima. Há adicionais por acabamento, trabalho, complexidade, funcionamento e encomendas.
+- Em **Menu → Bancada de 6 V**, experimente a luminária, altere o interruptor e observe o monitor. Use alicate ou ferro de solda para interligar bornes. A **Rede da casa** simula sete setores, proteção, consumo, falhas e serviços. As tensões e os procedimentos são uma simulação para o jogo. Não use como guia de instalação real.
+- Consulte o **Caderno** para conhecer os vizinhos. As encomendas e os três finais são opcionais. A loja fica do outro lado da rua. Ajuste sensibilidade, tamanho do controle, contraste, atalhos e som em **Preferências**.
+- No computador use WASD, botão direito para olhar, roda para aproximar, espaço para pular, E para interagir ou confirmar posição, F para usar ferramenta, I para mochila, 1–4 para atalhos, R para girar a prévia, V para câmera e Esc para voltar.
 
-## Oficina 07 • elétrica e eletrônica
+## Partidas
 
-A versão 0.5.0 mantém os salvamentos da 0.4.0 e acrescenta cinco montagens, dez componentes e uma câmera de medição. Os 19 módulos têm modelos próprios com marcações e terminais. O buzzer, o capacitor, o sensor de luz e o reostato respondem ao circuito.
+O aplicativo usa `Application.persistentDataPath/oficina.v1`, gravação temporária validada, cópia .bak e salvamento automático a cada 45 segundos de jogo, ao perder foco e ao sair. Em **Menu → Transferir partida**, guarde o código fora do celular antes de desinstalar.
 
-**[Baixar o caderno para leitura offline em EPUB](https://github.com/DevMiguel-max/Jogo-com-IA/raw/refs/heads/main/Oficina-07.epub)**
+O pacote Android `org.openworkshop.oficina.unity` é separado para preservar a instalação anterior. Para migrar, exporte o código na 0.5.0, importe no menu de transferência e confira o resumo antes de confirmar. Há teste de leitura com uma partida de exemplo, pendente a verificação entre aplicativos num aparelho.
 
-- [Elétrica do zero](Oficina/docs/Eletrica.md) e [eletrônica desde o primeiro fio](Oficina/docs/Eletronica.md)
-- [Modelos dos componentes](Oficina/docs/ModelosEletronicos.md) e [galeria](imagens/componentes.png)
+## Gerar APK
 
-### Planos para as próximas versões
+1. Instale o módulo Android Build Support da mesma versão, com SDK, NDK e OpenJDK do Hub. Ative a licença Unity adequada, inclusive Personal para quem for elegível.
+2. Em **File → Build Profiles** ative Android. Execute **Oficina → Verificar projeto** e **Oficina → Gerar APK**. A saída prevista é `BuildsUnity/Oficina-Unity.apk` na raiz do repositório. O perfil usa IL2CPP para ARM64 e ARMv7, GLES 3, API mínima 25 e assinatura local de teste. Guarde a mesma chave para atualizar o aplicativo sem desinstalar.
+3. Alternativa em Linux com o Editor fechado, bash, unzip e ferramentas do SDK disponíveis.
 
-| Plano | Primeira entrega proposta |
-|---|---|
-| [Elétrica predial](Oficina/docs/PlanoPredial.md) | Iluminação e diagnóstico de falha na garagem |
-| [Interface móvel](Oficina/docs/PlanoInterface.md) | Controles e seleção de terminais por toque |
-| [História e missões](Oficina/docs/PlanoHistoria.md) | Caderno da tia e encomendas opcionais |
-| [Port para Unity](Oficina/docs/PlanoUnity.md) | Protótipo separado com uma luminária, salvamento e venda |
+```sh
+export UNITY_EDITOR="$HOME/Unity/Hub/Editor/6000.3.31f1/Editor/Unity"
+./Checks/android.sh
+adb install -r BuildsUnity/Oficina-Unity.apk
+```
 
-### Projeto e validação
+O script exige uma nova saída, testa o ZIP, verifica as bibliotecas nativas das duas arquiteturas e executa apksigner. O log fica em `BuildsUnity/Android.log`. Só instale depois de o script concluir com êxito.
 
-- [Manual, controles e instruções de compilação](Oficina/README.md)
-- [Projeto editável para Godot 4.8](Oficina/)
-- [Licenças dos recursos](Oficina/docs/LICENCAS.md)
-- [SHA-256 do APK](SHA256SUMS.txt)
+## Verificação e organização
 
-## Novidades da 0.4.0
+```sh
+dotnet run --project Checks/Checks.csproj
+python3 Checks/assets.py
+dotnet build Checks/Compile.csproj -p:UnityManaged="$(dirname "$UNITY_EDITOR")/Data/Managed/UnityEngine"
+```
 
-![Circuito em funcionamento e tubo sobre a bancada](imagens/eletronica.jpg)
-
-- A oficina, a casa e o bairro receberam 68 modelos CC0 e seis texturas novas.
-- A trena mede o conjunto. Massa, espessura da lâmina e desgaste afetam o trabalho. A avaliação mantém o mínimo de 2,5 vezes o custo dos materiais.
-- A rede de 6 V calcula a corrente em circuitos paralelos. A luminária e o ventilador precisam funcionar com a chave para receber o bônus do serviço.
-- Inclui correções de controles, colisões, movimentação de conjuntos, saldo e validação de partidas. A assinatura do APK permite atualizar a 0.3.1 sem desinstalar. Guarde uma cópia da partida em **Menu → Transferir partida**.
-- [Ver capturas da versão para Linux](imagens/) e [consultar os testes](Oficina/docs/TESTES.log). A validação no celular continua pendente.
+- [Core](UnityOficina/Assets/Scripts/Core) contém o estado e as regras em C# puro. [Play](UnityOficina/Assets/Scripts/Play) integra essas regras à cena, câmera, controles, som, ambiente e persistência. [Editor](UnityOficina/Assets/Editor) contém a exportação.
+- [Modelos](Modelos) guarda os 68 originais GLB usados pelo conversor offline `python3 Checks/models.py`. Os componentes da bancada são gerados por `Modules.cs`. Veja as [licenças](Docs/LICENCAS.md) e o [registro de validação](Docs/PROGRESSO.md).
+- Os testes usam .NET 8 e Python 3. A checagem de compilação inclui o código de jogo e exclui scripts exclusivos do Editor. A importação no Unity, renderização, desempenho, multitoque e APK permanecem pendentes.
