@@ -16,13 +16,14 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 PASS multi-touch, zoom, bag button
 PASS drag and confirm
-street (2.0, 0.05995, 14.96458)
-return (2.0, 0.000836, 1.857933)
+street (2.0, 0.059821, 14.96383)
+return (2.0, 0.000836, 1.852623)
 PASS walking inside and out
 PASS food, rain, sleep
 PASS backup after corruption
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
+PASS job requires a functional light switch
 PASS intro, lamp, switch, transfer, broken link rejected, reload and sale
 PASS gravity, stored offcut, cost retained
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
@@ -32,6 +33,40 @@ PASS hinged rotation
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 PASS touchscreen intro, inventory, select, place and inspect
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS ferramentas nas respectivas bancadas
+PASS saldo atualizado no título da loja
+PASS pausa solta joystick
+PASS resfriamento durante prévia
+PASS limpa referência ao guardar retalho
+PASS montar mesa
+PASS mover mesa pelo tampo preserva pés acima da superfície
+PASS recusa joystick inválido
+PASS recusa modelo sem materiais
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS density, shaft and hollow tube, dimensions and mass in inventory
+PASS tube mass including 1 mm kerf and full cost after reload
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS rotated saw kerf, mass, cost, wear, glass and PPE
+PASS assembly envelope, residual heat and worn tools
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS series, parallel, total current, shared LED resistor, open switch voltage
+PASS reversed polarity, LED overload, diode forward drop
+PASS fuse isolation and reset
+PASS batteries in parallel and independent projects
+PASS reverse non-polar loads, short protection and recovery
+PASS network size guard
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS 20 tools, rack visibility, first-person zoom
+loaded 68 distinct GLBs
+PASS 68 models with materials and volume
+PASS interaction rays for 7 fixtures
+PASS recovery from a saved position inside the new desk
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 
 PASS save, stop audio and quit

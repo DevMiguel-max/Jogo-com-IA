@@ -9,6 +9,9 @@ var state={"version":1,"pos":Vector3(1,0.05,2.1),"yaw":0.0,"pitch":-0.31,"sens":
 var work=preload("res://construction/workshop.gd").new()
 var ops=preload("res://tools/operations.gd").new()
 var held
+var hand=Node3D.new()
+var recover_spawn=false
+var swing
 var tool_model=preload("res://tools/models.gd")
 var target={}
 var action=""
@@ -29,6 +32,7 @@ func _ready():
 	life.game=self
 	add_child(world)
 	add_child(player)
+	player.camera.add_child(hand)
 	add_child(work)
 	add_child(ui)
 	restore()
@@ -51,6 +55,7 @@ func restore():
 	life.s=state
 	world.sun.shadow_enabled=state.shadow
 	player.position=state.pos
+	recover_spawn=true
 	player.third=state.get("view",false)
 	player.rotation.y=state.yaw
 	player.pivot.rotation.x=state.pitch
@@ -69,17 +74,23 @@ func save():
 	return archive.write(state)
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_PAUSED: save()
+	if ready_to_save and what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		ui.reset_gestures()
+		save()
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and ready_to_save: exit_game()
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST and ready_to_save:
 		if arrival:
 			arrival.finish()
 			return
 		if ui.modal: ui.close()
+		elif work.pending: work.cancel()
 		else: pause_menu()
 
 func _physics_process(dt):
 	if exiting: return
+	if recover_spawn:
+		player.recover_position()
+		recover_spawn=false
 	if arrival:
 		sound.tick(self)
 		return
@@ -87,16 +98,19 @@ func _physics_process(dt):
 	player.step(dt,3.5 if state.food>10 else 2.6)
 	life.tick(dt)
 	sound.tick(self)
-	if held: held.visible=not player.third and not work.pending
-	for part in state.parts.values():
+	if held:
+		held.visible=not player.third and not work.pending
+		pose_hand()
+	for key in state.parts:
+		var part=state.parts[key]
 		if part.heat>0:
 			var hot=part.heat>45
 			part.heat=maxf(0,part.heat-dt*3)
-			if hot and part.heat<=45 and not work.pending: work.rebuild()
+			if hot and part.heat<=45: work.cool(key)
 	target=player.aim(get_viewport().get_visible_rect().size*0.5)
 	action=target.collider.get_meta("act","") if target else ""
 	ui.hint.text=action
-	if target and target.collider.has_meta("id"):
+	if target and is_instance_valid(target.collider) and target.collider.has_meta("id"):
 		var id=target.collider.get_meta("id")
 		ui.hint.text=action+"   #"+str(id)
 		if work.mark: ui.hint.text+="    /    Referência #"+str(work.mark)
@@ -116,11 +130,12 @@ func drag(delta,_point):
 	else: player.look(delta,state.sens)
 
 func shortcut(code):
+	if work.pending and code not in [KEY_E,KEY_R,KEY_V,KEY_SPACE]: return
 	match code:
 		KEY_E: interact()
 		KEY_I: ui.inventory()
 		KEY_F: use_tool()
-		KEY_R: work.turn(1,90)
+		KEY_R: work.rotate_step(1)
 		KEY_1,KEY_2,KEY_3,KEY_4: equip(["Trena","Serrote","Furadeira","Chave"][code-KEY_1])
 		KEY_SPACE: player.jump=true
 		KEY_V: player.third=not player.third
@@ -129,7 +144,7 @@ func interact():
 	if work.pending:
 		work.place()
 		return
-	if target and target.collider.has_meta("id"):
+	if target and is_instance_valid(target.collider) and target.collider.has_meta("id"):
 		ui.piece(target.collider.get_meta("id"))
 		return
 	if action in ["Depósito","Armário","Loja"]:
@@ -137,6 +152,14 @@ func interact():
 	elif action=="Dormir":
 		life.rest()
 	elif action=="Cozinha": life.kitchen()
+	elif action=="Modelos": ui.plans()
+	elif action=="Ferramentas":
+		ui.category="Ferramentas"
+		ui.inventory()
+	elif action in ["Banho","Lavar"]:
+		state.hp=minf(100,state.hp+(8 if action=="Banho" else 2))
+		state.clock+=10 if action=="Banho" else 1
+		ui.toast("Banho tomado" if action=="Banho" else "Mãos lavadas")
 	elif action in work.market.JOBS: ui.request(action)
 	elif work.catalog.items.has(action): equip(action)
 	elif action:
@@ -183,10 +206,11 @@ func equip(id):
 	ui.toast("Em mãos • "+state.tool if state.tool else "Ferramenta guardada")
 
 func use_tool():
-	if target and target.collider.has_meta("id"): use_on(target.collider.get_meta("id"))
+	if target and is_instance_valid(target.collider) and target.collider.has_meta("id"): use_on(target.collider.get_meta("id"))
 	else: ui.toast("Mire na peça a trabalhar")
 
 func use_on(id):
+	if not state.parts.has(id): return
 	if state.tool in ["Alicate","Ferro de solda"] and work.catalog.items[state.parts[id].item].kind=="Elétrica":
 		ui.piece(id)
 		return
@@ -197,7 +221,11 @@ func use_on(id):
 		if state.tool in ["Esmeril","Soldador","Cortadora","Arco de serra"]:
 			sparks(state.parts[id].pos)
 	if held:
+		if swing and swing.is_valid(): swing.kill()
+		held.position.z=-0.47
+		held.rotation.z=0
 		var tween=held.create_tween()
+		swing=tween
 		if state.tool in ["Martelo","Martelo de chapa","Chave"]:
 			tween.tween_property(held,"rotation:z",0.75,0.11)
 			tween.tween_property(held,"rotation:z",0.0,0.13)
@@ -206,7 +234,7 @@ func use_on(id):
 		tween.tween_property(held,"position:z",-0.47,0.22)
 
 func _unhandled_input(event):
-	if arrival: return
+	if arrival or exiting: return
 	if event.device!=InputEvent.DEVICE_ID_EMULATION and event is InputEventMouseButton and event.pressed and not ui.modal:
 		if event.button_index==MOUSE_BUTTON_LEFT:
 			if work.pending:
@@ -217,13 +245,24 @@ func _unhandled_input(event):
 				action=target.collider.get_meta("act","") if target else ""
 				interact()
 
+func pose_hand():
+	# A mão fica perto da câmera e acompanha o zoom de dois dedos.
+	var zoom=tan(deg_to_rad(35.0))/tan(deg_to_rad(player.camera.fov*0.5))
+	var size=get_viewport().get_visible_rect().size
+	var ratio=clampf(size.aspect()/(16.0/9.0),0.72,1.2)
+	hand.scale=Vector3.ONE*0.29
+	hand.position=Vector3(0.301*ratio,-0.148,0.47*(1.0-zoom))*0.29
+
 func draw_tool():
+	for title in world.slots:
+		world.slots[title].visible=state.tool!=title
 	if held: work.clear_node(held)
 	held=null
 	if state.tool:
-		held=tool_model.make(player.camera,state.tool)
-		held.position=Vector3(0.34,-0.185,-0.47)
-		held.scale=Vector3.ONE*0.74
+		pose_hand()
+		held=tool_model.make(hand,state.tool)
+		held.position=Vector3(0,0,-0.47)
+		held.scale=Vector3.ONE*(1.0 if state.tool in tool_model.ASSETS else 0.74)
 		held.rotation.y=0.39
 
 func sparks(point):

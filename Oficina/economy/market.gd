@@ -6,6 +6,20 @@ const JOBS={
 	"Rui":["Ventilador","Motor em funcionamento com interruptor.",1050]
 }
 var w
+# Verificar o efeito dos interruptores sem alterar o projeto nem o multímetro.
+func controlled(ids,load_name):
+	var trial={"parts":{},"links":[]}
+	for id in ids:
+		var piece=w.s.parts[id]
+		trial.parts[id]={"item":piece.item,"on":false}
+	for link in w.s.links:
+		if link.a in trial.parts and link.type=="Fio": trial.links.append(link)
+	var off=preload("res://electronics/circuit.gd").new().evaluate(trial)
+	for id in ids:
+		if trial.parts[id].item!=load_name or w.circuits.get(id,{}).get("ma",0)<=0: continue
+		if off.get(id,{}).get("ma",0)==0: return true
+	return false
+
 func quote(id):
 	var ids=w.group(id)
 	if ids.is_empty(): return {}
@@ -25,7 +39,6 @@ func quote(id):
 	var links=0
 	for key in ids:
 		var p=s.parts[key]
-		names.append(p.item)
 		raw+=p.cost
 		size+=p.size.length()
 		var kind=w.catalog.items[p.item].kind
@@ -36,6 +49,7 @@ func quote(id):
 		holes+=p.holes
 		labor+=p.labor
 		if w.circuits.has(key) and w.circuits[key].ma>0:
+			names.append(p.item)
 			if p.item=="Motor":
 				function+=125
 				motor=true
@@ -61,9 +75,9 @@ func quote(id):
 			"Caio":
 				if metal>=2 and weld and holes: service=name_npc
 			"Nina":
-				if lit and "Interruptor" in names and "Resistor" in names: service=name_npc
+				if lit and "Interruptor" in names and "Resistor" in names and controlled(ids,"LED"): service=name_npc
 			"Rui":
-				if motor and "Interruptor" in names: service=name_npc
+				if motor and "Interruptor" in names and controlled(ids,"Motor"): service=name_npc
 		if service: break
 	var extra=JOBS[service][2] if service else 0
 	var total=base+complexity+quality+function+craft+extra

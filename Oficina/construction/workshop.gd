@@ -1,5 +1,6 @@
 extends Node3D
 const G=preload("res://world/geometry.gd")
+const Profiles=preload("res://construction/profiles.gd")
 var game
 var s
 var catalog=preload("res://materials/catalog.gd").new()
@@ -39,8 +40,18 @@ func clear_node(n):
 	n.get_parent().remove_child(n)
 	n.queue_free()
 
+func cool(id):
+	var body=nodes[id]
+	for child in body.get_children():
+		if child is MeshInstance3D: clear_node(child)
+	visual(body,s.parts[id])
+
 func rebuild():
+	game.target={}
+	game.action=""
 	if pending: cancel()
+	if not s.parts.has(mark): mark=0
+	if pin and not s.parts.has(pin[0]): pin=[]
 	rotors.clear()
 	circuits=circuit.evaluate(s)
 	for n in nodes.values(): clear_node(n)
@@ -68,7 +79,7 @@ func visual(n,p):
 		for x in [-0.18,0.18]:
 			for z in [-0.11,0.11]: G.mesh(n,Vector3(x,-0.04, z),Vector3(0.05,0.05,0.05),"693e27")
 	if item.shape=="rod":
-		G.mesh(n,Vector3.ZERO,Vector3(d.y,d.x,d.z),color,"cyl").rotation.z=PI/2
+		Profiles.pipe(n,d,color)
 	else: G.mesh(n,Vector3.ZERO,d,color,item.shape)
 	if item.kind=="Consertos": catalog.REPAIRS.visual(n,p)
 	if p.item=="Engrenagem":
@@ -123,9 +134,12 @@ func begin(item,id=0,stored=-1):
 	if stored>=0: piece=s.offcuts[stored].duplicate(true)
 	pending={"id":id,"p":piece,"ids":ids,"skip":[]}
 	pending.stored=stored
+	pending.members=[]
 	ghost=Node3D.new()
 	add_child(ghost)
 	visual(ghost,piece)
+	for wire in wires.get_children():
+		if wire.get_meta("start",0) in ids: wire.hide()
 	for other in ids:
 		pending.skip.append(nodes[other].get_rid())
 		nodes[other].hide()
@@ -134,6 +148,7 @@ func begin(item,id=0,stored=-1):
 		ghost.add_child(sub)
 		sub.transform=nodes[id].transform.affine_inverse()*nodes[other].transform
 		visual(sub,s.parts[other])
+		pending.members.append({"local":sub.transform,"size":s.parts[other].size})
 	cursor=game.get_viewport().get_visible_rect().size*0.5
 	offset=Vector3.ZERO
 	game.ui.close()
@@ -147,6 +162,7 @@ func cancel():
 	pending={}
 	can_place=false
 	for n in nodes.values(): n.show()
+	for wire in wires.get_children(): wire.show()
 	if game: game.ui.placement(false)
 
 func turn(i,amount):
@@ -171,20 +187,18 @@ func update_preview():
 	elif grid>0:
 		var on_grid=point.snapped(Vector3.ONE*grid)
 		point=on_grid+normal*normal.dot(point-on_grid)
+	# Apoia o ponto mais baixo de todo o conjunto na face atingida.
 	var distance=(p.rot.inverse()*normal).abs().dot(p.size)*0.5
+	for member in pending.members:
+		var rel=Transform3D(p.rot,Vector3.ZERO)*member.local
+		var extent=(rel.basis.inverse()*normal).abs().dot(member.size)*0.5
+		distance=maxf(distance,extent-rel.origin.dot(normal))
 	p.pos=point+normal*(distance+0.002)+offset
 	ghost.transform=Transform3D(p.rot,p.pos)
 	can_place=free_at(ghost.transform,p.size)
-	if pending.has("plan"):
-		var plan=pending.plan
-		for sub in plan.parts.values():
-			var t=ghost.transform*Transform3D(plan.parts[plan.first].rot.inverse())*Transform3D(sub.rot,sub.pos)
-			if not free_at(t,sub.size): can_place=false
-	if pending.id:
-		for id in pending.ids:
-			if id!=pending.id:
-				var t=ghost.transform*nodes[pending.id].transform.affine_inverse()*nodes[id].transform
-				if not free_at(t,s.parts[id].size): can_place=false
+	for member in pending.members:
+		if not can_place: break
+		can_place=free_at(ghost.transform*member.local,member.size)
 	shade_preview()
 	game.ui.hint.text=("%s  •  %s  •  %s" % [p.item,"Encaixar" if can_place else "Ocupado", "livre" if not grid else "%d cm" % (grid*100)])
 
@@ -229,26 +243,32 @@ func place():
 	return true
 
 func reclaim(id):
-	if not s.parts.has(id): return
-	var p=s.parts[id]
-	if p.size!=catalog.items[p.item].dims or p.holes or p.quality:
-		unlink(id)
-		s.get_or_add("offcuts",[]).append(p.duplicate(true))
+	if s.parts.has(id): store_parts([id])
+
+func store_parts(ids):
+	detach(ids)
+	var modified=0
+	for id in ids:
+		var p=s.parts[id]
+		if p.size!=catalog.items[p.item].dims or p.holes or p.quality:
+			s.get_or_add("offcuts",[]).append(p.duplicate(true))
+			modified+=1
+		else:
+			s.bag[p.item]=s.bag.get(p.item,0)+1
 		s.parts.erase(id)
-		rebuild()
-		game.ui.toast("Guardado em Menu • Peças trabalhadas")
-		return
-	unlink(id)
-	s.bag[p.item]=s.bag.get(p.item,0)+1
-	s.parts.erase(id)
-	if mark==id: mark=0
 	rebuild()
+	game.ui.toast("Peças guardadas    •    %d na mochila    /    %d trabalhadas" % [ids.size()-modified,modified])
+
+func detach(ids):
+	var keep=[]
+	for l in s.links:
+		if l.a in ids or l.b in ids:
+			for k in l.used: s.bag[k]=s.bag.get(k,0)+l.used[k]
+		else: keep.append(l)
+	s.links=keep
 
 func unlink(id):
-	for l in s.links.duplicate():
-		if id in [l.a,l.b]:
-			for k in l.used: s.bag[k]=s.bag.get(k,0)+l.used[k]
-			s.links.erase(l)
+	detach([id])
 	rebuild()
 
 var circuit=preload("res://electronics/circuit.gd").new()
@@ -276,9 +296,14 @@ func electronics(n,p,id):
 		"Interruptor":
 			G.mesh(n,Vector3(0,0.056,0),Vector3(0.1,0.06,0.132),"85ed9d" if p.get("on",false) else "b57049").rotation.x=0.32 if p.get("on",false) else -0.32
 		"Resistor","Diodo","Fusível":
-			G.mesh(n,Vector3(0,0.05,0),Vector3(0.069,0.163,0.069),"e6c597","cyl").rotation.z=PI/2
-			for x in [-0.05,-0.024,0.036]:
-				G.mesh(n,Vector3(x,0.05,0),Vector3(0.074,0.013,0.074),"9b4429" if x<0 else "273645","cyl").rotation.z=PI/2
+			G.mesh(n,Vector3(0,0.057,0),Vector3(0.011,0.23,0.011),"a6bbc0","cyl").rotation.z=PI/2
+			var colors={"Resistor":"e6c597","Fusível":"94d9e0","Diodo":"18242b"}
+			G.mesh(n,Vector3(0,0.057,0),Vector3(0.062,0.163,0.062),colors[p.item],"cyl").rotation.z=PI/2
+			# 220 Ω ±5% (vermelho, vermelho, marrom, dourado), faixa do cátodo à direita.
+			var bands={"Resistor":[[-0.052,"c52b19"],[-0.024,"c52b19"],[0.004,"663314"],[0.05,"d1a24d"]],
+				"Diodo":[[0.05,"e9edf0"]],"Fusível":[[-0.07,"a6bbc0"],[0.07,"a6bbc0"]]}
+			for band in bands[p.item]:
+				G.mesh(n,Vector3(band[0],0.057,0),Vector3(0.064,0.014,0.064),band[1],"cyl").rotation.z=PI/2
 		"Bateria":
 			G.mesh(n,Vector3(0,0.012,0),Vector3(0.21,0.108,0.225),"eda634")
 			G.sign3(n,Vector3(0,0.02,0.115),"6 V",0,0.0013)
@@ -291,13 +316,13 @@ func draw_links():
 		if link.type=="Fio":
 			var start=pin_position(a,link.pa)
 			var end=pin_position(b,link.pb)
-			var mid=(start+end)*0.5+Vector3.UP*0.12
-			for pt in [start,end]:
-				var lead=G.mesh(wires,(pt+mid)*0.5,Vector3(0.014,0.014,maxf(0.001,mid.distance_to(pt))),"f87e36" if not link.pa else "173e5e")
-				if mid.distance_to(pt)>0.001: lead.basis=Basis(Quaternion(Vector3.BACK,(pt-mid).normalized())).scaled_local(lead.scale)
+			var positive=(a.item=="Bateria" and link.pa==0) or (b.item=="Bateria" and link.pb==0)
+			var negative=(a.item=="Bateria" and link.pa==1) or (b.item=="Bateria" and link.pb==1)
+			var lead=Profiles.cable(wires,start,end,"df3722" if positive else ("151c25" if negative else "f39921"))
+			lead.set_meta("start",link.a)
 		else:
 			var center=a.pos+a.rot*((a.rot.inverse()*(b.pos-a.pos)).clamp(-a.size/2,a.size/2))
-			G.mesh(wires,center,Vector3(0.052,0.065,0.052),"b68449" if link.type=="Solda" else "384958","cyl")
+			G.mesh(wires,center,Vector3(0.052,0.065,0.052),"b68449" if link.type=="Solda" else "384958","cyl").set_meta("start",link.a)
 
 func terminal(id,side):
 	if s.tool not in ["Alicate","Ferro de solda"]: return "Equipe o alicate ou o ferro de solda"
@@ -311,7 +336,7 @@ func terminal(id,side):
 	for link in s.links:
 		if link.type!="Fio": continue
 		if [start,pa,id,side] in [[link.a,link.pa,link.b,link.pb],[link.b,link.pb,link.a,link.pa]]: return "Cabo já conectado"
-	if s.parts[start].pos.distance_to(s.parts[id].pos)>3: return "Cabo curto • máximo 3 m"
+	if pin_position(s.parts[start],pa).distance_to(pin_position(s.parts[id],side))>3: return "Cabo curto • máximo 3 m"
 	var materials={"Fio":1}
 	if s.tool=="Ferro de solda": materials["Estanho"]=1
 	var ops=game.ops
@@ -391,6 +416,7 @@ func copy_plan(plan):
 		ghost.add_child(sub)
 		sub.transform=Transform3D(plan.parts[plan.first].rot.inverse())*Transform3D(p.rot,p.pos)
 		visual(sub,p)
+		pending.members.append({"local":sub.transform,"size":p.size})
 	update_preview()
 
 func instantiate_plan(plan):
@@ -437,8 +463,7 @@ func settle(id):
 	game.sound.play("colocar")
 
 func recover_all(id):
-	var ids=group(id)
-	for key in ids: reclaim(key)
+	store_parts(group(id))
 
 func adjust_joint(id):
 	var p=s.parts[id]

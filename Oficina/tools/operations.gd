@@ -9,6 +9,8 @@ const JOIN={
 	"Prensa":["Cola",{"Cola":1},["Madeira","Oficina"]],
 	"Soldador":["Solda",{"Eletrodo":1},["Metal","Ferragens"]]
 }
+# Largura do sulco removido pela lâmina em metros.
+const KERF={"Serrote":0.002,"Serra elétrica":0.003,"Arco de serra":0.001,"Cortadora":0.002,"Estilete":0.0}
 const HARD={"Aço":3,"Inox":4,"Ferro":3,"Barra":2,"Alumínio":1,"Cobre":1}
 
 func consume(materials):
@@ -22,7 +24,7 @@ func cost(materials):
 	for k in materials: total+=w.catalog.items[k].price*materials[k]
 	return total
 
-func nearby(a,b):
+func nearby(a,b,tolerance):
 	# Teste dos 15 eixos de separação das caixas orientadas.
 	var axes=[a.rot.x,a.rot.y,a.rot.z,b.rot.x,b.rot.y,b.rot.z]
 	for i in 3:
@@ -31,7 +33,7 @@ func nearby(a,b):
 			if n.length_squared()>0.00001: axes.append(n.normalized())
 	for axis in axes:
 		var extent=((a.rot.inverse()*axis).abs().dot(a.size)+(b.rot.inverse()*axis).abs().dot(b.size))*0.5
-		if abs((a.pos-b.pos).dot(axis))>extent+0.04: return false
+		if abs((a.pos-b.pos).dot(axis))>extent+tolerance: return false
 	return true
 
 func join_parts(id,tool):
@@ -42,9 +44,11 @@ func join_parts(id,tool):
 	var spec=JOIN[tool]
 	for p in [a,b]:
 		if not w.catalog.items[p.item].kind in spec[2]: return "Materiais incompatíveis com "+tool
-	if not nearby(a,b): return "Aproxime as faces a menos de 4 cm"
+	var gap=0.005 if tool in ["Prensa","Soldador"] else 0.012
+	if not nearby(a,b,gap): return "Aproxime as faces até %d mm" % roundi(gap*1000)
 	for link in s.links:
 		if link.type!="Fio" and id in [link.a,link.b] and w.mark in [link.a,link.b]: return "Já estão unidas"
+	if tool=="Soldador" and not "Máscara" in s.gear: return mask_warning()
 	if not consume(spec[1]): return "Faltam insumos • "+", ".join(spec[1].keys())
 	s.links.append({"a":w.mark,"b":id,"type":spec[0],"used":spec[1].duplicate(),"cost":cost(spec[1])})
 	if tool=="Soldador":
@@ -53,18 +57,40 @@ func join_parts(id,tool):
 	changed=true
 	return "União feita • "+spec[0]
 
-func cut(id):
+func mask_warning():
+	s.hp=maxf(s.hp-3,1)
+	return "Proteja os olhos • vista a máscara na mochila"
+
+# Medida nas direções locais da peça selecionada, mesmo após girar o conjunto.
+func measure(id):
+	var ids=w.group(id)
+	var base=s.parts[id]
+	var inverse=base.rot.transposed()
+	var bounds=AABB(-base.size*0.5,base.size)
+	var mass=0.0
+	for key in ids:
+		var piece=s.parts[key]
+		var transform=Transform3D(inverse*piece.rot,inverse*(piece.pos-base.pos))
+		bounds=bounds.merge(transform*AABB(-piece.size*0.5,piece.size))
+		mass+=piece.kg
+	var d=(bounds.size*1000).round()
+	var label="Conjunto" if ids.size()>1 else base.item
+	return "%s • %d × %d × %d mm • ≈ %.2f kg" % [label,d.x,d.y,d.z,mass]
+
+func cut(id,tool):
 	var p=s.parts[id]
 	if w.group(id).size()>1: return "Desmonte as uniões antes do corte"
 	if p.size.x<0.17: return "Peça curta demais"
 	var other=p.duplicate(true)
 	var dir=p.rot.x
-	var shift=dir*p.size.x*0.25
-	p.size.x*=0.5
+	# Mantém as extremidades fixas e desconta a serragem só da massa.
+	var kerf=KERF[tool]
+	var shift=dir*(p.size.x+kerf)*0.25
+	p.size.x=(p.size.x-kerf)*0.5
 	p.cost*=0.5
-	p.kg*=0.5
+	p.kg*=p.size.x/other.size.x
 	p.labor*=0.5
-	p.holes=int(p.holes/2)
+	p.holes=mini(p.holes,2)
 	other.holes-=p.holes
 	other.size=p.size
 	other.cost=p.cost
@@ -75,7 +101,7 @@ func cut(id):
 	s.parts[s.next]=other
 	s.next+=1
 	changed=true
-	return "Duas peças de %.1f cm" % (p.size.x*100)
+	return "2 × %.1f mm • sulco %.1f mm" % [p.size.x*1000,kerf*1000]
 
 func apply(work,id,tool):
 	w=work
@@ -85,14 +111,12 @@ func apply(work,id,tool):
 	var p=s.parts[id]
 	var kind=w.catalog.items[p.item].kind
 	if tool=="Multímetro" and kind=="Elétrica": return w.circuit.reading(id)
-	if tool=="Trena": return "%.1f × %.1f × %.1f cm   •   %.2f kg" % [p.size.x*100,p.size.y*100,p.size.z*100,p.kg]
+	if tool=="Trena": return measure(id)
 	if tool=="Multímetro" and p.item=="Rádio": return "6 V • contato íntegro" if p.get("repaired",false) else "0 V • contato partido"
 	if tool=="": return "Equipe uma ferramenta"
 	if s.bag.get(tool,0)<1: return "Ferramenta indisponível"
 	if s.wear.get(tool,0)>=100: return "Faça manutenção no menu"
-	if tool=="Soldador" and not "Máscara" in s.gear:
-		s.hp=maxf(s.hp-3,1)
-		return "Proteja os olhos • vista a máscara na mochila"
+	if tool=="Soldador" and p.item=="Caixa" and not p.get("repaired",false) and not "Máscara" in s.gear: return mask_warning()
 	if p.heat>45 and not "Luvas" in s.gear:
 		s.hp=maxf(s.hp-2,1)
 		return "Peça quente • use luvas"
@@ -102,10 +126,14 @@ func apply(work,id,tool):
 	var hard=HARD.get(p.item,2) if metal else 1
 	if kind=="Consertos": msg=w.catalog.REPAIRS.repair(self,p,tool)
 	elif JOIN.has(tool): msg=join_parts(id,tool)
+	elif p.item=="Vidro" and tool in ["Estilete","Furadeira"]: return "Vidro exige ferramenta específica"
 	elif (wood and tool in ["Serrote","Serra elétrica"]) or (metal and tool in ["Arco de serra","Cortadora"]) or (kind=="Oficina" and tool=="Estilete"):
-		msg=cut(id)
+		# O esforço aumenta com a seção atravessada. Tubos são ocos.
+		var section=p.size.y*p.size.z*(0.25 if p.item=="Tubo" else 1.0)
+		hard*=clampi(ceili(section/0.015),1,3)
+		msg=cut(id,tool)
 		if changed and metal:
-			p.heat=38.0
+			p.heat=maxf(p.heat,38.0)
 			s.parts[s.next-1].heat=p.heat
 	elif tool=="Furadeira" and (wood or metal or kind=="Oficina"):
 		if p.holes>=5: return "Limite de cinco furos"
@@ -120,15 +148,21 @@ func apply(work,id,tool):
 	elif metal and tool=="Esmeril":
 		msg=finish(p,"rebarba",{},"Rebarbas removidas")
 		if changed:
-			p.heat=60.0
-			p.size.z*=0.96
-			p.kg*=0.96
+			p.heat=maxf(p.heat,60.0)
+			# Remove meio milímetro por aresta.
+			p.kg*=(p.size.z-0.001)/p.size.z
+			p.size.z-=0.001
 	elif metal and tool=="Politriz":
 		msg=finish(p,"polido",{},"Metal polido")
 	elif metal and tool=="Martelo de chapa":
-		if p.size.y<0.014: return "Espessura mínima"
-		p.size.y*=0.85
-		p.heat=35.0
+		if p.size.y*0.95<0.014: return "Espessura mínima"
+		if w.group(id).size()>1: return "Separe a chapa antes de conformar"
+		# Deformação plástica com volume constante.
+		var shape=Vector3(p.size.x,p.size.y*0.95,p.size.z/0.95)
+		if not w.free_at(Transform3D(p.rot,p.pos),shape,[w.nodes[id].get_rid()]):
+			return "Deixe espaço para alargar a chapa"
+		p.size=shape
+		p.heat=maxf(p.heat,35.0)
 		changed=true
 		msg="Chapa conformada • %.1f mm" % (p.size.y*1000)
 	if changed:

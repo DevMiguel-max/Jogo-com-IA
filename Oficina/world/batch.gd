@@ -5,9 +5,11 @@ static func bake(parent,exclude):
 	for n in parent.find_children("*","MeshInstance3D",true,false):
 		var moving=false
 		for actor in exclude:
-			if actor.is_ancestor_of(n): moving=true
-		if moving: continue
+			if actor==n or actor.is_ancestor_of(n): moving=true
+		if moving or not n.mesh: continue
 		var key=[n.material_override,n.mesh.get_class()]
+		# Somente instâncias do mesmo modelo podem compartilhar o lote.
+		if n.mesh is ArrayMesh: key.append(n.mesh)
 		if n.mesh is CylinderMesh: key.append(n.mesh.top_radius)
 		if not groups.has(key): groups[key]=[]
 		groups[key].append(n)

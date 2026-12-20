@@ -19,6 +19,8 @@ func part(p):
 		if not is_finite(p[k]) or p[k]<0: return false
 	if not p.holes is int or p.holes>5 or not p.quality is int: return false
 	if not p.get("paint","") is String or not p.get("on",false) is bool: return false
+	if p.has("paint") and not p.paint.is_valid_html_color(): return false
+	if catalog.items[p.item].dims==Vector3.ZERO: return false
 	return inventory(p.get("used"))
 
 func assembly(parts,links):
@@ -37,6 +39,8 @@ func valid(d):
 	for k in schema:
 		if not d.has(k) or typeof(d[k])!=typeof(schema[k]): return false
 		if d[k] is float and not is_finite(d[k]): return false
+	if d.radius<54 or d.radius>105 or d.sens<0.0009 or d.sens>0.0091: return false
+	if not d.color.is_valid_html_color(): return false
 	if d.version!=1 or not d.pos.is_finite() or d.pos.length()>100 or d.cash<0 or d.next<1: return false
 	if d.hp<0 or d.hp>100 or d.food<0 or d.food>100 or d.clock<0: return false
 	if not inventory(d.bag) or not inventory(d.storage) or not inventory(d.wear): return false
@@ -53,4 +57,11 @@ func valid(d):
 		var plan=d.plans[title]
 		if not title is String or not plan is Dictionary or not inventory(plan.get("needs")): return false
 		if not assembly(plan.get("parts"),plan.get("links")) or not plan.parts.has(plan.get("first")): return false
+		var needs={}
+		for piece in plan.parts.values():
+			needs[piece.item]=needs.get(piece.item,0)+1
+			for k in piece.used: needs[k]=needs.get(k,0)+piece.used[k]
+		for link in plan.links:
+			for k in link.used: needs[k]=needs.get(k,0)+link.used[k]
+		if needs!=plan.needs: return false
 	return true

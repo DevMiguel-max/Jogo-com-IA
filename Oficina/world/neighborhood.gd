@@ -1,17 +1,18 @@
 extends Node3D
 const G=preload("res://world/geometry.gd")
+const P=preload("res://world/props.gd")
 var residents={}
 var rain=CPUParticles3D.new()
 var weather="Sol"
 
 func _ready():
 
-	G.block(self,Vector3(0,0,11.8),Vector3(73,0.06,5.4),"515d64")
+	G.block(self,Vector3(0,0,11.8),Vector3(166,0.06,5.4),"515d64")
 	for z in [8.1,15.5]:
-		G.block(self,Vector3(0,0.02,z),Vector3(73,0.08,2.1),"c9c5b8")
-	for x in range(-35,36,4): G.mesh(self,Vector3(x,0.035,11.8),Vector3(2,0.01,0.085),"f9e9be")
+		G.block(self,Vector3(0,0.02,z),Vector3(166,0.08,2.1),"c9c5b8")
+	for x in range(-79,80,4): G.mesh(self,Vector3(x,0.035,11.8),Vector3(2,0.01,0.085),"f9e9be")
 	for x in [-19,-7,4,24]:
-		house(x,21,["b96950","ecce95","819fa3","d7a34d"][residents.size()])
+		house(x,21.5,["a","c","h","j"][residents.size()])
 		person(x,["Lia","Caio","Nina","Rui"][residents.size()])
 	for x in [9,15]:
 		for z in [17,22]:
@@ -30,25 +31,38 @@ func _ready():
 			G.block(self,Vector3(x,0.46,z),Vector3(1.32,0.92,0.76),"275860","Depósito")
 			G.mesh(self,Vector3(x,0.94,z),Vector3(1.38,0.07,0.84),"cf8953")
 	for x in [-4,2]:
-		G.mesh(self,Vector3(x,0.03,6.5),Vector3(1.89,0.065,0.96),"c7bcab")
+		P.model(self,"bairro/path-stones-long",Vector3(x,-0.017,6.54),PI/2,4.6)
+		P.model(self,"bairro/path-stones-long",Vector3(x,-0.017,-6.98),0,5)
+	for x in [8.58,15.5]:
+		P.item(self,"bairro/planter",Vector3(x,0.065,16.1),Vector3(1.12,0.49,0.84),"",0,2.8)
+		P.model(self,"bairro/plant_bushLarge",Vector3(x,0.49,16.1),0,2.9)
+	for x in [10,14]:
+		P.item(self,"bairro/construction-cone",Vector3(x,-0.017,4.2),Vector3(0.38,0.54,0.38),"",0,5.9)
+	P.item(self,"bairro/road-sign-stop",Vector3(-7.8,0.065,8.8),Vector3(0.15,2.45,0.15),"",0,5.0)
 	for x in [-10,-6,1,6]:
 		G.block(self,Vector3(x,0.24,-9),Vector3(2.7,0.48,1.4),"925433")
 		G.mesh(self,Vector3(x,0.5,-9),Vector3(2.45,0.04,1.17),"583c2e")
-		for j in 4: G.mesh(self,Vector3(x+j*0.58-0.85,0.65,-9),Vector3(0.47,0.5,0.48),"5e9444","ball")
+		for j in 4:
+			P.model(self,"bairro/plant_bushLarge",Vector3(x+j*0.58-0.85,0.50,-9.16),j,1.9)
+			P.model(self,"bairro/flower_redB" if j%2 else "bairro/flower_yellowA",Vector3(x+j*0.58-0.85,0.50,-8.71),j,1.75)
 	G.sign3(self,Vector3(12,2.35,-4.8),"GARAGEM")
 	for x in [-12,0,18,-26]:
-		G.block(self,Vector3(x,1.8,9),Vector3(0.1,3.6,0.1),"34424b")
-		G.mesh(self,Vector3(x,3.63,9),Vector3(0.46,0.46,0.46),"fff1b9","ball")
+		P.model(self,"bairro/light-curved",Vector3(x,0.063,9),PI,6.4)
+		G.body(self,Vector3(x,2.04,8.94),Vector3(0.19,4.07,0.2))
 	for x in [-16,17]:
-		for z in range(-19,6,3):
-			G.block(self,Vector3(x,0.8,z),Vector3(0.15,1.6,0.15),"925433")
-			for h in [0.56,1.2]: G.mesh(self,Vector3(x,h,z+1.5),Vector3(0.12,0.23,3),"cf8953")
+		G.body(self,Vector3(x,0.8,-6.5),Vector3(0.27,1.64,24))
+		for z in range(-17,7,3):
+			P.model(self,"bairro/fence",Vector3(x,-0.02,z),PI/2,6.32)
+	# Continuação visual da rua e vegetação no horizonte.
+	for i in 12:
+		var a=i*TAU/12.0
+		G.mesh(self,Vector3(cos(a)*60,-5,sin(a)*60),Vector3(45,20+sin(a*3)*6,45),"61826b","ball")
 	for x in range(-34,35,5):
 		tree(x,-22+sin(x)*3)
 		tree(x,28)
 	for x in [-29,-22,21,28]:
 		for z in [-10,-2,5]: tree(x,z)
-	for x in [-14,-2,8,17,30]: tree(x,17)
+	for x in [-14,-2,17,30]: tree(x,17)
 	for x in [-36,36]: G.body(self,Vector3(x,3,0),Vector3(1,6,66))
 	for z in [-32,32]: G.body(self,Vector3(0,3,z),Vector3(74,6,1))
 	rain.amount=360
@@ -67,18 +81,18 @@ func _ready():
 	add_child(rain)
 
 func tree(x,z):
-	G.block(self,Vector3(x,1,z),Vector3(0.48,2,0.48),"654131")
-	for j in 2:
-		G.mesh(self,Vector3(x,2.8+j*1.5,z),Vector3(4-j,4,4-j),"326852" if j==0 else "538655","cone")
+	var variant=posmod(int(x*7+z*3),3)
+	var model_name=["tree_oak","tree_pineRoundC","tree_default"][variant]
+	G.body(self,Vector3(x,0.96,z),Vector3(0.43,1.97,0.43))
+	P.model(self,"bairro/"+model_name,Vector3(x,-0.02,z),x,[4.3,4.6,3.1][variant])
+	P.shade(self,Vector3(x,-0.02,z),Vector2(4.3,3.7))
 
-func house(x,z,color):
-	G.block(self,Vector3(x,1.75,z),Vector3(8,3.5,6),color)
+func house(x,z,style):
+	P.model(self,"bairro/building-type-"+style,Vector3(x,-0.017,z),0,6.05)
+	G.body(self,Vector3(x,2,z),Vector3(7.32,4,5.28))
+	P.shade(self,Vector3(x,-0.02,z),Vector2(12.4,8.8))
 	for side in [-1,1]:
-		G.mesh(self,Vector3(x+side*2,4.3,z),Vector3(4.9,0.28,6.8),"364956").rotation.z=-side*0.4
-		G.mesh(self,Vector3(x+side*2.35,1.75,z-3.04),Vector3(1.8,1.56,0.08),"f3e3be")
-		G.mesh(self,Vector3(x+side*2.35,1.75,z-3.1),Vector3(1.54,1.34,0.09),"447685")
-	G.mesh(self,Vector3(x,1.2,z-3.06),Vector3(1.2,2.4,0.15),"69402f")
-	G.mesh(self,Vector3(x,3.58,z),Vector3(5,1.5,5.98),color)
+		P.model(self,"bairro/plant_bushLarge",Vector3(x+side*3.2,-0.017,z-3.32),side,2.6)
 
 func person(x,title):
 	var n=G.body(self,Vector3(x,0.93,15),Vector3(0.63,1.78,0.56),title)
@@ -98,11 +112,20 @@ func tick(time,player,world):
 	var light=clampf(sin((day-360.0)*TAU/1440.0)*1.35,0,1)
 	weather=["Sol","Nuvens","Chuva","Sol"][int(time/240)%4] if time>=720 else "Sol"
 	var overcast=weather!="Sol"
-	world.sun.light_energy=light*(0.34 if overcast else 1.02)
-	world.sky.ambient_light_energy=0.44+0.29*light
-	world.sky.background_color=Color("112538").lerp(Color("abc1ca") if overcast else Color("91cbe7"),light)
+	world.light_level(light)
+	world.sun.rotation_degrees=Vector3(-12-54*light,(day-720)*0.21,0)
+	world.sun.light_color=Color("ffc281").lerp(Color("fffaf2"),light)
+	world.sun.light_energy=light*(0.34 if overcast else 0.85)
+	world.sky.ambient_light_energy=0.42+0.26*light
+	var sky=world.atmosphere
+	sky.sky_top_color=Color("0a1629").lerp(Color("839da9") if overcast else Color("3a8cca"),light)
+	sky.sky_horizon_color=Color("293d50").lerp(Color("cad4d5") if overcast else Color("d9f4f8"),light)
+	sky.ground_horizon_color=sky.sky_horizon_color
 	rain.position=player+Vector3.UP*9
-	rain.emitting=weather=="Chuva" and (abs(player.z)>6 or player.x>7 or player.x< -13)
+	var sheltered=abs(player.z)<=6.3 and player.x>=-13.3 and player.x<=7.3
+	sheltered=sheltered or (abs(player.x-12)<3.2 and abs(player.z+1)<4.23)
+	sheltered=sheltered or (abs(player.x-12)<3.5 and abs(player.z-19)<3.5)
+	rain.emitting=weather=="Chuva" and not sheltered
 	for pair in residents.values():
 		pair[0].position.x=pair[1]+(sin(time*0.014+pair[1])*2 if light>0.25 else 0.0)
 		pair[0].position.z=15.3+1.8*(1.0-light)

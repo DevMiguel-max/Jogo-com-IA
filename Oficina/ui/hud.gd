@@ -108,13 +108,18 @@ func _process(dt):
 	notice.visible=message_time>0
 	hint.visible=hint.text!=""
 
-func panel(title):
-	close()
+func reset_gestures():
 	pad_id=-1
 	view_id=-1
 	zoom_id=-1
 	game.player.move=Vector2.ZERO
+	game.player.jump=false
 	knob.position=Vector2.ONE*(radius-32)
+
+var heading
+func panel(title):
+	close()
+	reset_gestures()
 	modal=ColorRect.new()
 	add_child(modal)
 	modal.color=Color("071922aa")
@@ -131,7 +136,8 @@ func panel(title):
 	p.add_child(v)
 	v.add_theme_constant_override("separation",10)
 	var top=line(v)
-	label(top,title,28).size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	heading=label(top,title,28)
+	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	button(top,"  Voltar  ",close,true)
 	var scroll=ScrollContainer.new()
 	v.add_child(scroll)
@@ -162,6 +168,7 @@ func _input(e):
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode==KEY_ESCAPE:
 			if modal: close()
+			elif game.work.pending: game.work.cancel()
 			else: game.pause_menu()
 		elif not modal: game.shortcut(e.keycode)
 	if modal: return
@@ -173,7 +180,7 @@ func _input(e):
 					b.pressed.emit()
 					return
 			pad_center=joystick.position+Vector2.ONE*radius
-			if e.position.distance_to(pad_center)<radius+32:
+			if pad_id<0 and e.position.distance_to(pad_center)<radius+32:
 				pad_id=e.index
 				stick(e.position)
 			elif view_id<0:
@@ -186,7 +193,9 @@ func _input(e):
 			if e.index==pad_id:
 				pad_id=-1
 				stick(pad_center)
-			if e.index==view_id: view_id=-1
+			if e.index==view_id:
+				view_id=-1
+				zoom_id=-1
 			if e.index==zoom_id: zoom_id=-1
 		get_viewport().set_input_as_handled()
 	elif e is InputEventScreenDrag:
@@ -265,6 +274,7 @@ func placement(on):
 	for b in regular: b.visible=not on
 
 func inventory(kind="Mochila"):
+	amount=1
 	mode=kind
 	search=""
 	var v=panel(kind+"    /    $ "+str(game.state.cash))
@@ -292,6 +302,7 @@ func inventory(kind="Mochila"):
 func refresh(msg=""):
 	var w=game.work
 	var s=w.s
+	heading.text=mode+"    /    $ "+str(s.cash)
 	feedback.text=msg if msg else "Quantidade selecionada   × %d     •     Saldo   $ %d" % [amount,s.cash]
 	for n in rows.get_children(): w.clear_node(n)
 	for id in w.catalog.items:
@@ -337,10 +348,13 @@ func piece(id):
 	var w=game.work
 	var p=w.s.parts[id]
 	panel("%s    /    #%d" % [p.item,id])
-	label(rows,"%.1f × %.1f × %.1f cm    •    %.2f kg    •    %d peças conectadas" % [p.size.x*100,p.size.y*100,p.size.z*100,p.kg,w.group(id).size()])
+	label(rows,"%.1f × %.1f × %.1f mm    •    %.2f kg    •    Peças no conjunto (%d)" % [p.size.x*1000,p.size.y*1000,p.size.z*1000,p.kg,w.group(id).size()])
 	if p.item in w.catalog.REPAIRS.TASKS:
 		label(rows,"Reparado" if p.get("repaired",false) else w.catalog.describe(p.item),20)
 	if w.catalog.items[p.item].kind=="Elétrica":
+		var ratings={"Fusível":"Rearmável • 250 mA","Resistor":"220 Ω • tolerância de 5%","LED":"2 V • limite de 30 mA","Bateria":"6 V CC • limite de 600 mA","Motor":"6 V • 200 mA nominais","Diodo":"Queda direta de 0,6 V"}
+		if ratings.has(p.item): label(rows,ratings[p.item],20)
+		if w.s.tool=="Multímetro": label(rows,w.circuit.reading(id),20)
 		if p.item=="Interruptor": button(rows,"Desligar" if p.get("on",false) else "Ligar",w.toggle.bind(id),true)
 		var pair=line(rows)
 		for i in 2:
@@ -459,7 +473,7 @@ func help():
 		"Avaliar e vender inclui todas as peças ligadas. Confirme só se quiser.",
 		"A loja fica do outro lado da rua, sob o toldo laranja. Fale com os vizinhos.",
 		"Use Modelos para recriar projetos. Cada cópia consome estoque.",
-		"Godot Engine • godotengine.org/license    /    Kenney e Poly Haven • CC0"]:
+		"Godot Engine • godotengine.org/license    /    Kenney, Poly Haven e Poly Pizza • CC0"]:
 		label(rows,tip,20).custom_minimum_size.y=44
 
 func saved_pieces():
@@ -499,7 +513,7 @@ func licenses():
 	block.custom_minimum_size=Vector2(866,498)
 	block.add_theme_font_size_override("normal_font_size",18)
 	rows.add_child(block)
-	for path in ["LICENCAS.md","Kenney.txt","Godot-LICENSE.txt","Godot-COPYRIGHT.txt"]:
+	for path in ["LICENCAS.md","Ferramentas.md","Moveis.md","Bairro.md","KenneyFurniture.txt","LICENSE-city-kit-roads.txt","LICENSE-city-kit-suburban.txt","LICENSE-nature-kit.txt","Kenney.txt","Godot-LICENSE.txt","Godot-COPYRIGHT.txt"]:
 		block.add_text(FileAccess.get_file_as_string("res://docs/"+path)+"\n")
 
 func step_angle():

@@ -13,7 +13,27 @@ static func paint(color):
 			m.emission=Color(color)
 			m.emission_energy_multiplier=0.19
 			m.uv1_scale=Vector3(1,2,1)
-		if color in ["a6bbc0","65767b","43525a"]:
+		if color in ["da9450","f0c18b","dbad75","b58759","edb974","c5864b","af6338"]:
+			m.albedo_texture=preload("res://assets/superficies/plywood.jpg")
+			m.emission_energy_multiplier=0.08
+			m.uv1_scale=Vector3(1.0,0.5,1.0)
+		if color in ["e6dfc9","336364","a09f94","515d64","72975c","c9c5b8","aa8762"]:
+			var texture_ids={"a09f94":"concrete_floor_02","515d64":"asphalt_02","72975c":"aerial_grass_rock","aa8762":"laminate_floor_02"}
+			var tex=load("res://assets/superficies/"+texture_ids.get(color,"plastered_wall_02")+".jpg")
+			m.albedo_texture=tex
+			m.uv1_triplanar=true
+			m.uv1_world_triplanar=true
+			m.uv1_scale=Vector3.ONE*{"72975c":0.084,"515d64":0.17}.get(color,0.38)
+			m.albedo_color=Color({"a09f94":"eeeef6","515d64":"d0d5e0","72975c":"b8e5b7","aa8762":"ffffff","336364":"629ca5"}.get(color,"fffdf5"))
+			if color=="a09f94":
+				m.emission_enabled=true
+				m.emission=Color("a7abac")
+				m.emission_energy_multiplier=0.27
+		if color is String and color=="94d9e0":
+			m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.albedo_color=Color("94d9e04d")
+			m.roughness=0.09
+		if color in ["a6bbc0","65767b","43525a","bd6538","d1a24d","b3c5cf","78868e","a5b5b9"]:
 			m.metallic = 0.35
 			m.roughness = 0.32
 		paints[color]=m

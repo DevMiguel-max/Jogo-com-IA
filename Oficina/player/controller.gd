@@ -68,6 +68,28 @@ func ray(start,delta,mask=3,omit=[]):
 
 func aim(pixel,omit=[]):
 	var start=camera.project_ray_origin(pixel)
-	var result=ray(start,camera.project_ray_normal(pixel)*(6.7 if third else 4.6),3,omit)
-	if result and result.position.distance_to(pivot.global_position)>4.9: return {}
+	var result=ray(start,camera.project_ray_normal(pixel)*(5.4 if third else 3.15),3,omit)
+	if result and result.position.distance_to(pivot.global_position)>3.15: return {}
 	return result
+
+# Móveis novos podem ocupar a posição gravada numa versão anterior.
+func recover_position():
+	var query=PhysicsShapeQueryParameters3D.new()
+	var capsule=CapsuleShape3D.new()
+	capsule.height=1.76
+	capsule.radius=0.318
+	query.shape=capsule
+	query.exclude=[get_rid()]
+	query.collision_mask=collision_mask
+	var space=get_world_3d().direct_space_state
+	for origin in [position,Vector3(1,0.1,2.1)]:
+		for ring in 9:
+			for i in (1 if ring==0 else 12):
+				var angle=i*TAU/12
+				var point=origin+Vector3(cos(angle),0,sin(angle))*ring*0.38
+				if absf(point.x)>35.1 or absf(point.z)>31.1 or point.y< -0.1 or point.y>6: continue
+				query.transform=Transform3D(Basis.IDENTITY,point+Vector3.UP*0.89)
+				if space.intersect_shape(query,1).is_empty():
+					position=point
+					velocity=Vector3.ZERO
+					return
