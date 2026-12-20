@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 28
+  productGUID: 08fbd396bdab47f59283cedb016b32e5
+  companyName: Oficina07
+  productName: Open Workshop Simulator
+  defaultScreenOrientation: 3
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  runInBackground: 0
+  fullscreenMode: 3
+  resizableWindow: 1
+  usePlayerLog: 1
+  AndroidProfiler: 0
+  androidStartInFullscreen: 1
+  androidRenderOutsideSafeArea: 1
+  androidFullscreenMode: 1
+  m_ActiveColorSpace: 0
+  m_MTRendering: 1
+  m_BuildTargetGraphicsAPIs:
+  - m_BuildTarget: AndroidPlayer
+    m_APIs: 0b000000
+    m_Automatic: 0
+  applicationIdentifier:
+    Standalone: org.openworkshop.oficina.unity
+    Android: org.openworkshop.oficina.unity
+  overrideDefaultApplicationIdentifier: 1
+  bundleVersion: 0.6.0
+  AndroidBundleVersionCode: 7
+  AndroidMinSdkVersion: 25
+  AndroidTargetSdkVersion: 0
+  AndroidTargetArchitectures: 3
+  AndroidUseCustomKeystore: 0
+  scriptingBackend:
+    Android: 1
+  stripEngineCode: 0
+  activeInputHandler: 0

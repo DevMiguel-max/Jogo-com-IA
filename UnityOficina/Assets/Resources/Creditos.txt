@@ -1,0 +1,237 @@
+# Recursos
+- Surface/wood.jpg — Wood Table 001, Dimitrios Savva e Rico Cilliers. Difuso 1k, CC0, https://polyhaven.com/a/wood_table_001 e https://polyhaven.com/license
+- Sound/click_001.ogg e Sound/bong_001.ogg — Interface Sounds, Kenney, CC0. https://opengameart.org/content/interface-sounds . Licença original em Kenney.txt.
+- Modelos modulares, efeitos sintetizados e música foram criados para este projeto.
+
+## Modelos e materiais da versão 0.4.0
+
+Todos os 68 modelos importados usam [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Consulte os inventários para autoria, endereços individuais, dimensões e adaptações.
+
+- [20 equipamentos, ferramentas e acessórios](Ferramentas.md) das bibliotecas Poly Haven e Poly Pizza.
+- [32 móveis e objetos domésticos](Moveis.md) do Furniture Kit de Kenney.
+- [16 modelos de casas, rua e vegetação](Bairro.md) de Kenney. Os quatro avisos originais estão em KenneyFurniture.txt e LICENSE-*.txt.
+
+As seis texturas difusas da pasta Surface foram reduzidas de 1024 para 512 px e recomprimidas em JPEG. São [CC0 da Poly Haven](https://polyhaven.com/license).
+
+- [Plywood](https://polyhaven.com/a/plywood), [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02), [Asphalt 02](https://polyhaven.com/a/asphalt_02) e [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock), por Rob Tuytel.
+- [Plastered Wall 02](https://polyhaven.com/a/plastered_wall_02), por Charlotte Baglioni.
+- [Laminate Floor 02](https://polyhaven.com/a/laminate_floor_02), fotografia de Charlotte Baglioni e processamento de Dario Barresi.
+
+## Módulos de bancada da versão 0.5.0
+
+As malhas de [19 componentes](ModelosEletronicos.md) foram criadas especificamente para o jogo em C#, com suportes ampliados. As referências técnicas estão nos guias de [elétrica](Eletrica.md) e [eletrônica](Eletronica.md). Não há fotografias, desenhos nem modelos de fabricantes incorporados aos módulos. O som do buzzer é sintetizado localmente.
+# Ferramentas e equipamentos da Poly Haven
+
+Modelos e texturas originais sob [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/), conforme a [licença da Poly Haven](https://polyhaven.com/license). Os créditos identificam os autores das obras originais.
+
+Para a versão móvel, cada equipamento foi convertido em GLB estático com uma malha, textura de cor de 256 × 256 pixels embutida e material simplificado. Malhas mais pesadas foram reduzidas. O vidro frontal do multímetro foi omitido para exibir o visor. As dimensões estão em metros, nos eixos X, Y e Z do arquivo original.
+
+| Arquivo | Uso | Fonte | Autoria | Dimensões | Pivô | Triângulos |
+|---|---|---|---|---|---|---|
+| drill_01.glb | Furadeira | [Drill 01](https://polyhaven.com/a/Drill_01) | Fernando Quinn | 0.052 × 0.185 × 0.183 | Centro | 2926 |
+| measuring_tape_01.glb | Trena | [Measuring Tape 01](https://polyhaven.com/a/measuring_tape_01) | Kuutti Siitonen | 0.041 × 0.073 × 0.169 | Centro | 2868 |
+| handsaw_wood.glb | Serrote | [Handsaw Wood](https://polyhaven.com/a/handsaw_wood) | Konrad Szałankiewicz | 0.041 × 0.167 × 0.633 | Centro | 2548 |
+| rusted_hacksaw.glb | Arco de serra | [Rusted Hacksaw](https://polyhaven.com/a/rusted_hacksaw) | Dabou Master | 0.033 × 0.109 × 0.496 | Centro | 4469 |
+| wooden_hammer_01.glb | Martelo | [Wooden Hammer 01](https://polyhaven.com/a/wooden_hammer_01) | James Ray Cock | 0.023 × 0.279 × 0.112 | Centro | 3617 |
+| cross_pein_hammer.glb | Martelo de chapa | [Cross Pein Hammer](https://polyhaven.com/a/cross_pein_hammer) | Tics | 0.024 × 0.300 × 0.099 | Centro | 2124 |
+| combination_wrench.glb | Chave de boca | [Combination Wrench](https://polyhaven.com/a/combination_wrench) | BKS | 0.021 × 0.337 × 0.057 | Centro | 1986 |
+| flathead_screwdriver.glb | Chave | [Flathead Screwdriver](https://polyhaven.com/a/flathead_screwdriver) | Dylan Detwiller | 0.030 × 0.261 × 0.030 | Centro | 2300 |
+| pliers.glb | Alicate | [Pliers](https://polyhaven.com/a/pliers) | PierreB3D | 0.018 × 0.180 × 0.055 | Centro | 4540 |
+| retro_multimeter.glb | Multímetro | [Retro Multimeter](https://polyhaven.com/a/retro_multimeter) | elli moeller | 0.216 × 0.279 × 0.203 | Centro | 4469 |
+| propane_torch_02.glb | Maçarico | [Propane Torch 02](https://polyhaven.com/a/propane_torch_02) | Divine | 0.068 × 0.400 × 0.072 | Centro | 2960 |
+| bench_vice_01.glb | Prensa | [Bench Vice 01](https://polyhaven.com/a/bench_vice_01) | Yann Kervran, Antanas Kep | 0.201 × 0.285 × 0.396 | Base | 2863 |
+| metal_toolbox.glb | Caixa de ferramentas | [Metal Toolbox](https://polyhaven.com/a/metal_toolbox) | Mateusz Sadek | 0.400 × 0.305 × 0.271 | Base | 4469 |
+| tool_cart.glb | Carrinho de ferramentas | [Tool Cart](https://polyhaven.com/a/tool_cart) | Savva Zakharov | 1.273 × 0.965 × 0.754 | Base | 4469 |
+| drill_press_01.glb | Furadeira de bancada | [Drill Press 01](https://polyhaven.com/a/drill_press_01) | Viktor | 0.355 × 0.902 × 0.599 | Base | 4815 |
+| metal_tool_chest.glb | Baú de ferramentas | [Metal Tool Chest](https://polyhaven.com/a/metal_tool_chest) | Yann Kervran, John Hutcheson | 0.685 × 0.652 × 0.407 | Base | 4470 |
+| bolt_cutters_01.glb | Corta-vergalhão | [Bolt Cutters 01](https://polyhaven.com/a/bolt_cutters_01) | Yann Kervran, Antanas Kep | 0.036 × 0.803 × 0.151 | Centro | 3410 |
+| adjustable_wrench.glb | Chave inglesa | [Adjustable Wrench](https://polyhaven.com/a/adjustable_wrench) | Mateusz Sadek | 0.031 × 0.254 × 0.068 | Centro | 4469 |
+
+## Modelos da Poly Pizza
+
+Os dois modelos abaixo também são [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/), conforme as respectivas páginas na Poly Pizza. Ajustamos orientação, escala e centro das malhas, mantendo as cores originais.
+
+| Arquivo | Uso | Fonte | Autoria | Dimensões em metros | Pivô | Triângulos |
+|---|---|---|---|---|---|---|
+| paint_brush.glb | Pincel | [Paint Brush Large](https://poly.pizza/m/Ha1JYRVRRX) | reyshapes | 0.015 × 0.226 × 0.134 | Centro | 622 |
+| saw_blade.glb | Lâmina circular | [Saw Blade](https://poly.pizza/m/HLOlecPOVD) | Quaternius | 0.012 × 0.176 × 0.185 | Centro | 1240 |
+# Móveis de Kenney
+
+Os 32 modelos de móveis vieram de [Furniture Kit](https://opengameart.org/content/furniture-kit), publicado por Kenney. O arquivo original [kenney_furniturePack.zip](https://opengameart.org/sites/default/files/kenney_furniturePack.zip) contém Furniture Pack 1.0 e a licença reproduzida em KenneyFurniture.txt. São recursos [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+Cada GLB conserva o nome-base do objeto OBJ de Models/ no ZIP. Convertemos os pares OBJ/MTL para glTF 2.0 binário com malha indexada, normais e cores de vértice em uma única superfície. Removemos triângulos degenerados, aplicamos escala de 0,2 m por unidade e giro de 180 graus no eixo Y. A origem fica no centro da base de cada objeto. Y aponta para cima e a frente para +Z. As dimensões em metros estão em dimensoes.txt.
+
+O SHA-256 do ZIP original é `68afa4e6dc8a53942379fb47f1e84ec735d46b77bb1c1ceb968e245693dde067`.
+# Bairro — recursos 3D de Kenney (CC0 1.0)
+
+Licença https://creativecommons.org/publicdomain/zero/1.0/ . Cada kit contém o aviso de licença original, reproduzido nesta pasta.
+
+As medidas são largura × altura × profundidade em unidades locais. Eixo Y para cima, frente das casas e postes para −Z. Para os postes voltados à rua no lado da oficina, girar π em Y. As texturas das coleções City Kit foram incorporadas ao GLB. No Nature Kit foi retirado o deslocamento vertical de −0,05 para que os modelos se apoiem em Y = 0. Folhas, flores e troncos receberam material não metálico para manter a cor no renderizador móvel. A vegetação recebeu verdes e tons de casca mais naturais.
+
+
+## city-kit-suburban
+
+https://opengameart.org/content/city-kit-suburban
+
+| GLB | X × Y × Z | Triângulos | Textura |
+|---|---|---|---|
+| building-type-a.glb | 1.300 × 0.834 × 1.028 | 1174 | variation-b |
+| building-type-c.glb | 1.286 × 1.034 × 1.028 | 1196 | variation-a |
+| building-type-h.glb | 1.300 × 0.737 × 0.916 | 770 | variation-c |
+| building-type-j.glb | 1.370 × 1.038 × 0.916 | 1210 | original |
+| fence.glb | 0.475 × 0.270 × 0.075 | 88 | original |
+| planter.glb | 0.400 × 0.177 × 0.300 | 204 | original |
+| path-stones-long.glb | 0.140 × 0.010 × 0.400 | 48 | original |
+
+## city-kit-roads
+
+https://opengameart.org/content/city-kit-roads
+
+| GLB | X × Y × Z | Triângulos | Textura |
+|---|---|---|---|
+| light-curved.glb | 0.050 × 0.675 × 0.225 | 92 | original |
+| construction-cone.glb | 0.075 × 0.094 × 0.075 | 66 | original |
+| road-sign-stop.glb | 0.078 × 0.494 × 0.138 | 104 | original |
+
+## nature-kit
+
+https://opengameart.org/content/nature-kit
+
+| GLB | X × Y × Z | Triângulos | Textura |
+|---|---|---|---|
+| tree_oak.glb | 0.641 × 1.226 × 0.740 | 196 | original |
+| tree_pineRoundC.glb | 0.480 × 1.253 × 0.555 | 206 | original |
+| tree_default.glb | 0.755 × 1.708 × 0.654 | 114 | original |
+| plant_bushLarge.glb | 0.374 × 0.243 × 0.336 | 60 | original |
+| flower_yellowA.glb | 0.159 × 0.192 × 0.181 | 76 | original |
+| flower_redB.glb | 0.207 × 0.258 × 0.239 | 98 | original |
+# Componentes de bancada
+
+Os 19 modelos procedurais de `Assets/Scripts/Play/Modules.cs` são originais do projeto. Cada suporte didático de 32 × 22 cm amplia a peça para uso por toque. As dimensões do suporte, dos fios e dos componentes são ilustrativas. O formato dos bornes indica os pontos de ligação. Vermelho identifica o terminal 0 e preto, o 1. Use os sinais de polaridade e a faixa do cátodo nos componentes orientados.
+
+- Bateria de quatro pilhas AA em série, motor com hélice, lâmpada de filamento, buzzer, interruptor basculante e botão normalmente aberto.
+- Resistores axiais de 220 Ω, 470 Ω e 1 kΩ com quatro faixas. A dourada indica a tolerância nominal de 5%. A simulação usa os valores nominais.
+- LEDs amarelo, azul e verde, diodo com faixa no cátodo e fusível rearmável de 250 mA. A emissão dos LEDs acompanha a corrente. A lâmpada varia com a tensão.
+- LDR de trilha sinuosa, reostato rotativo e capacitor eletrolítico, com indicação do ajuste ou da tensão no suporte. A faixa lateral do capacitor identifica o negativo.
+- Ponte de terminais com parafusos e placa com pistas de cobre.
+
+O corpo estático é combinado em uma superfície compartilhada por tipo e posição da chave. Legendas e partes móveis ou luminosas são separadas para atualizar o estado sem reconstruir a bancada. O brilho é uma indicação visual simplificada. O jogo não substitui instrumentos de medição nem orientações de montagem de circuitos reais.
+	
+
+	Interface Sounds (1.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 11-02-2020
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL	
+
+	Furniture Pack (1.0) Exclusive
+
+	Created/distributed by Kenney (www.kenney.nl)
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting (Kenney or www.kenney.nl), this is not mandatory.
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	@KenneyNL	
+
+	City Kit Roads (2.2)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 10-10-2026 12:35
+	
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You can use this content for personal, educational, and commercial purposes.
+
+	Support by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)
+
+			------------------------------
+
+	• Website : www.kenney.nl
+	• Donate  : www.kenney.nl/donate
+
+	• Patreon : patreon.com/kenney
+	
+	Follow on social media for updates:
+
+	• Twitter:	 twitter.com/KenneyNL
+	• BlueSky:	 kenney.bsky.social
+	• Instagram: instagram.com/kenney_nl	
+
+	City Kit Suburban (2.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 23-04-2025 20:22
+	
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You can use this content for personal, educational, and commercial purposes.
+
+	Support by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)
+
+			------------------------------
+
+	• Website : www.kenney.nl
+	• Donate  : www.kenney.nl/donate
+
+	• Patreon : patreon.com/kenney
+	
+	Follow on social media for updates:
+
+	• Twitter:	 twitter.com/KenneyNL
+	• BlueSky:	 kenney.bsky.social
+	• Instagram: instagram.com/kenney_nl	
+
+	Nature Kit (2.1)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 29-04-2020 01:02
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+	Patreon:  http://patreon.com/kenney/
+
+	Follow on Twitter for updates:
+	http://twitter.com/KenneyNL
